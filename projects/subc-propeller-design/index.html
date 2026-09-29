@@ -13,7 +13,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://georgesleen.github.io/projects/subc-propeller-design/" />
   
-  <meta property="og:image" content="https://georgesleen.github.io/projects/subc-propeller-design/media/subc-2023.jpg" />
+  <meta property="og:image" content="https://georgesleen.github.io/projects/subc-propeller-design/media/subc-title.webp" />
   
   <link rel="icon" href="/images/favicon.ico" />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
@@ -32,20 +32,60 @@
   </nav>
   <main>
     <h1>SUBC</h1>
-<p><img src="media/subc-title.webp" alt="SUBC testing"></p>
-<p>SUBC (UBC Submarine Design Team) builds a human-powered submarine for international racing. The pilot is the entire engine, so anything that wastes power in the drivetrain shows up immediately in the run.</p>
-<p>I joined the drivetrain and propulsion team in September 2023. The first thing I worked on was chain skipping under load. We swapped the chain drive for gears, which killed the failure mode instead of us re-tensioning a chain forever. I also built an external jig so we could test propellers on their own instead of bolting each one into the sub.</p>
-<p>The larger design project was a toroidal propeller. I compared candidate geometries in SolidWorks and Ansys CFD and picked the one we'd manufacture. The blades were 3D printed and finished with epoxy resin, which let us produce a geometry that would have been miserable to mould.</p>
-<p><img src="media/cfd-analysis.jpeg" alt="CFD comparison"></p>
-<p>I became propulsion lead in August 2024, running the group that handled the propeller and its mounts, and I was team captain over the same year. Most of that year was less about my own analysis and more about keeping a 60-person team and a $40,000 budget moving. The propeller, drivetrain, jig, and manufacturing were team efforts; the CFD comparisons and the toroidal design are the parts that were mine.</p>
-<p><img src="media/subc-2023.jpg" alt="SUBC team"></p>
-<p><strong>Roles</strong></p>
+<p><em>The Beagle, SUBC's 2023 submarine</em></p>
+<p><img src="media/subc-title.webp" alt="The Beagle in the pool"></p>
+<h2>Overview</h2>
+<p>SUBC is UBC's human-powered submarine design team. Every two years the team
+designs and builds a submarine from scratch and races it internationally against
+other teams. The one hard rule is that nothing electric can drive the sub, so the
+pilot pedals it like an underwater bike and anything that wastes power between
+the pedals and the propeller slows the whole submarine down.</p>
+<p>I was on the team from September 2023 to August 2025:</p>
 <ul>
-<li>Drivetrain and propulsion member, September 2023 – August 2024</li>
-<li>Propulsion lead, August 2024 – August 2025</li>
-<li>Team captain, August 2024 – August 2025</li>
+<li>Drivetrain and propulsion member, September 2023 to August 2024</li>
+<li>Propulsion lead and team captain, August 2024 to August 2025</li>
 </ul>
-<p><a href="https://subc.ca">subc.ca</a></p>
+<p>My main contributions were:</p>
+<ul>
+<li>Replacing the chain drive with gears</li>
+<li>Helping design a toroidal propeller</li>
+<li>Building a jig to test propellers outside of the submarine</li>
+<li>Leading the propulsion team on the propeller for our 2024-2025 submarine, Mari</li>
+<li>Running the team as captain</li>
+</ul>
+<h2>Implementation</h2>
+<h3>Drivetrain</h3>
+<p>Our chain drive kept skipping, so in my first year I replaced it with a gear
+drive.</p>
+<h3>Toroidal propeller</h3>
+<p>In my first year I helped design a toroidal propeller in SolidWorks. A toroidal
+propeller has blades that loop back onto themselves instead of ending in a tip,
+which cuts down on the vortices that come off the blade tips and waste power.</p>
+<p>I ran flow simulations on the candidate designs so we could pick the best one.
+We then 3D printed it, since the looped blade shape would be extremely difficult
+to make any other way, and coated it in epoxy resin to seal and smooth the
+printed surface.</p>
+<p><em>Flow simulation of one of the propeller designs</em></p>
+<p><img src="media/cfd-analysis.jpeg" alt="CFD comparison"></p>
+<p>I also built a test jig so we could measure a propeller's performance on its
+own, instead of having to mount every new propeller in the submarine to try it.</p>
+<h3>Propulsion lead</h3>
+<p>As propulsion lead I ran a team of eight people designing the propeller for
+Mari and the mechanical supports that hold it and its duct onto the hull. We
+designed the propeller using SolidWorks and Ansys flow simulations, and printed
+each blade in PETG with half of the hub built in, so two blades bolt together
+around the shaft.</p>
+<p><em>One of the 2024-2025 propeller blades</em></p>
+<p><img src="media/propeller-blade-render.png" alt="Propeller blade render"></p>
+<h3>Team captain</h3>
+<p>I was also team captain over the same year, which meant managing a team of over
+60 people and a budget of $40,000 while we designed and built Mari.</p>
+<p><em>The SUBC team</em></p>
+<p><img src="media/subc-team.jpg" alt="SUBC team"></p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://subc.ca">subc.ca</a></li>
+</ul>
 
   </main>
 </body>

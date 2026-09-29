@@ -8,6 +8,7 @@ date: 2026-04-15
 status: "complete"
 featured: false
 tags: ["electrical", "pcbs"]
+draft: true
 media:
   - media/demo_symbol.png
   - media/demo_footprint.png

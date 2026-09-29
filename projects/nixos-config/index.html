@@ -6,12 +6,14 @@
   
   <title>NixOS Config - George Sleen</title>
   
-  <meta name="description" content="One flake for three NixOS machines and two OpenWrt images." />
+  <meta name="description" content="The Nix flake that sets up my laptop, server, Raspberry Pi, and two OpenWrt devices." />
   <link rel="canonical" href="https://georgesleen.github.io/projects/nixos-config/" />
   <meta property="og:title" content="NixOS Config" />
-  <meta property="og:description" content="One flake for three NixOS machines and two OpenWrt images." />
+  <meta property="og:description" content="The Nix flake that sets up my laptop, server, Raspberry Pi, and two OpenWrt devices." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://georgesleen.github.io/projects/nixos-config/" />
+  
+  <meta property="og:image" content="https://georgesleen.github.io/projects/nixos-config/media/nixos-logo.svg" />
   
   <link rel="icon" href="/images/favicon.ico" />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
@@ -30,25 +32,146 @@
   </nav>
   <main>
     <h1>NixOS Config</h1>
-<p>The Nix flake that manages every machine I actually run. The point is that if I break one, the fix belongs in git, not in a shell history I'll never find again.</p>
-<p>It currently covers three NixOS machines and two OpenWrt image builds:</p>
+<h2>Overview</h2>
+<p>This is the NixOS flake that sets up every computer I run day to day. One repo
+builds the full system for three NixOS machines and the firmware images for two
+OpenWrt devices:</p>
 <ul>
-<li><code>gs-thinkpad-t480s</code>, my daily-driver laptop.</li>
-<li><code>gs-server</code>, a Framework-class server with a Windows 11 VM via VFIO GPU passthrough.</li>
-<li><code>gs-pi4</code>, the Raspberry Pi 4 that runs the media stack.</li>
-<li><code>gs-openwrt-one</code>, a declaratively-built WISP/router image for the OpenWrt One.</li>
-<li><code>gs-pi1-parents</code>, an OpenWrt image for a Raspberry Pi 1 B+ that lives at a family member's house as a Tailscale exit node / subnet router.</li>
+<li>My ThinkPad T480s laptop, which I use for everything</li>
+<li>A home server that runs a Windows 11 VM with its own graphics card</li>
+<li>A Raspberry Pi 4 that runs my media server and a few home network services</li>
+<li>An OpenWrt One router</li>
+<li>A Raspberry Pi 1 B+ at my parents' house that lets me reach their network</li>
 </ul>
-<p>There's also a QEMU test target for the Pi config, but it's a test target, not a machine.</p>
-<h2>Layout</h2>
-<p>Each host has a small entry file. Common config lives in shared modules, each host picks a role (<code>laptop</code>, <code>server</code>, <code>pi</code>), and the role pulls in the features that host actually needs — Sway, audio, containers, laptop power handling, virtualization, and so on. Machine-specific quirks (T480s lid handling, Thunderbolt dock, PCIe wakeup) live in <code>modules/hardware/</code>. Home Manager configures the programs I use on both the laptop and the server from the same repo.</p>
-<p>Anything that's a runtime decision — lid state, display layout, workspace assignment, battery transitions, waybar formatting, media health, Thunderbolt state, OpenWrt route selection — lives in a shell script outside the Nix strings, with a fixture-based test suite next to it. That's what catches boot-ordering regressions and lid-handler mistakes before they get near real hardware. Secrets are sops-nix; each NixOS host derives its age identity from its SSH host key.</p>
-<h2>Deploying the Pi</h2>
-<p>The ThinkPad is where <code>gs-pi4</code> gets built. Nix evaluates the system as <code>aarch64-linux</code> and runs the aarch64 builders under QEMU binfmt emulation — native aarch64 builds on x86 hardware, not a NixOS cross-compile. The signed store paths are then pushed across the network to the Pi.</p>
-<p><code>gs-pi4</code> runs the media stack on btrfs. Media, service state, and the T480s home backups sit on separate subvolumes with quota-aware guards that read the btrfs qgroup instead of <code>df</code> — that's how I caught the case where <code>df</code> claimed 151 GiB free while the qgroup was already full and every fetcher was hitting EDQUOT. A QEMU test VM boots the full Pi config on my laptop so activation failures show up before deploying to hardware.</p>
-<h2>OpenWrt</h2>
-<p>Neither OpenWrt target is a NixOS host. The OpenWrt One is a WISP-mode router: Wi-Fi client uplink, wired LAN, local AP, Tailscale, and DNS forwarded through the Pi's AdGuard Home. The Pi 1 B+ is deliberately OpenWrt because nixpkgs has no ARMv6 binary cache — NixOS would end up compiling glibc, systemd, and the kernel from source on a 700 MHz single core. OpenWrt's ImageBuilder assembles a ~21 MB image in seconds.</p>
-<p>Repository is private and lives at <code>/etc/nixos</code>.</p>
+<p><em>ThinkPad T480s, Raspberry Pi 4, OpenWrt One, and Raspberry Pi 1 B+ (photos by
+SłodkiKarmelek, Laserlicht, BananaPi, and Lucasbosch on Wikimedia Commons, CC
+BY-SA)</em></p>
+<p><img src="media/machines.jpg" alt="The machines"></p>
+<p>I focused on:</p>
+<ul>
+<li>Sharing as much config between machines as possible</li>
+<li>Building and deploying the Pi from my laptop</li>
+<li>Testing the shell scripts that make decisions at runtime, since those are
+where most of my bugs were</li>
+<li>Writing down the reason behind every workaround next to the code it explains</li>
+</ul>
+<h2>Motivation</h2>
+<p>I wanted every machine set up from one place, so that reinstalling or moving to
+a new drive is one command instead of redoing everything by hand. A lot of the
+config is workarounds for hardware or software quirks, and I kept forgetting
+why they were there, so each one has a comment next to it saying what broke and
+why the fix works.</p>
+<h2>Architecture</h2>
+<p>Each machine has a small folder with only the things specific to it, like its
+hardware, networking, and boot setup. Everything else is shared:</p>
+<ol>
+<li>Core: the packages and settings every machine gets</li>
+<li>Roles: one per kind of machine (laptop, server, Pi), and each machine picks
+exactly one</li>
+<li>Features: opt-in pieces a role pulls in, like the desktop, audio,
+virtualization, or laptop power handling</li>
+<li>Hardware: quirks for a specific machine, like the T480s lid and dock
+handling</li>
+</ol>
+<p>I also use Home Manager in the same repo to configure the programs I use, so my
+shell, git, and editor setup is the same on the laptop and the server.</p>
+<p>Passwords and keys are stored encrypted in the repo with sops-nix. Each machine
+decrypts its own secrets using a key derived from its SSH host key, so I never
+have to copy a private key onto a new machine.</p>
+<p>Most of the media stack on the Pi lives in a second, private repo that this one
+pulls in, so the public repo stays shareable.</p>
+<h2>Implementation</h2>
+<h3>Laptop and server</h3>
+<p>The T480s runs the sway desktop along with my dev tools and drivers for the lab
+equipment I use. A lot of its config is power handling for sleep, the lid, and
+my Thunderbolt dock.</p>
+<p>The server runs headless. Its AMD RX 580 is used for compute on the host until I
+start the Windows VM, at which point the card gets handed to the VM and comes
+back to the host when the VM shuts down. I also set up Wake-on-LAN so I can turn
+the server on remotely instead of leaving it running.</p>
+<h3>Raspberry Pi 4</h3>
+<p>I build the Pi's system on my laptop and copy it to the Pi over SSH. My laptop
+runs the Pi's ARM build tools through an emulator instead of cross-compiling,
+because cross-compiling hit bugs in unrelated packages that emulation doesn't.
+The first build took about 36 hours, but after that only the changed parts
+rebuild.</p>
+<p>The Pi's media and backups live on an 8TB encrypted USB drive, which unlocks on
+boot using the same encrypted secrets as everything else, because the Pi has no
+TPM to hold the key. The media, photos, and my laptop's backups each get their
+own volume with its own size limit, and the apps' data has a volume of its own,
+so one filling up can't stop the others from writing.</p>
+<h3>OpenWrt</h3>
+<p>Neither OpenWrt device runs NixOS. The flake uses OpenWrt's ImageBuilder to put
+together a firmware image from the settings in the repo, so a fresh flash always
+comes back in the exact same state.</p>
+<p>The OpenWrt One connects to the internet over Wi-Fi and shares it over its own
+Wi-Fi and wired ports, with DNS going through the ad blocker on the Pi.</p>
+<p>The Pi 1 B+ runs OpenWrt because NixOS has no prebuilt packages for its ARMv6
+CPU, so it would have to compile the whole system from source on a 700MHz single
+core. OpenWrt already has those packages built, so the whole image is about
+21MB. It lets me reach my parents' home network from anywhere on Tailscale.</p>
+<h3>Tests</h3>
+<p>I split each shell script into a decision half and an action half. The decision
+half reads its inputs (like a fake sysfs tree or some JSON) and prints what it
+would do, and the action half stays tiny and just does it. That way I can test
+the decision half with fixtures without needing the real hardware, and that's
+where the bugs actually were.</p>
+<p>There are about 25 of these test suites, covering things like the laptop lid
+logic, display layouts, and the Pi's disk space guards. I run them all with one
+<code>make test</code>. After writing a suite I put the bug back in and make sure the test
+actually fails, because I had one guard that was always true and silently did
+nothing for its whole life.</p>
+<h2>Challenges</h2>
+<ol>
+<li>The Pi rebooted with no network and never unlocked its drive
+<ul>
+<li>Solution: I had told two of the Pi's startup services to run before the
+drive was mounted, which made a loop in the boot order. systemd breaks a
+loop by dropping a random job, and it happened to drop the one that brings
+up the network. It only showed up on a reboot, 19 days and 8 updates after
+I caused it. I recovered by pulling the SD card and pointing it at the
+previous version, removed the ordering (it wasn't needed), and added a
+check that looks for loops on the live machine before I reboot it.</li>
+</ul>
+</li>
+<li>Every download on the Pi stopped while <code>df</code> said there was 151 GiB free
+<ul>
+<li>Solution: The media volume had hit its size limit, but <code>df</code> shows free space
+for the whole drive, not the limit. I changed all the disk guards to read
+the volume's own usage, and moved the app data onto its own volume so a
+full media library can't block the apps from writing.</li>
+</ul>
+</li>
+<li>The Pi's whole USB 3 bus would die, taking the media drive with it
+<ul>
+<li>Solution: The drive's USB enclosure and the Pi's USB controller don't get
+along in the faster UAS mode, and one stalled command could crash the
+controller. Unplugging the drive did nothing because the controller was the
+part that was stuck. I forced the drive into the older, slower USB mode,
+which is still more than fast enough to stream video, and added a guard
+that reboots the Pi if the bus dies anyway.</li>
+</ul>
+</li>
+<li>Deploys to the Pi would hang forever, which looked like a network problem
+<ul>
+<li>Solution: Tailscale SSH was answering the connection and waiting for me to
+approve it in a browser, which a script can never do. I turned off Tailscale
+SSH on the Pi and kept it on the laptop and server, where I do use it.</li>
+</ul>
+</li>
+<li>The Pi kept running out of memory
+<ul>
+<li>Solution: It was running about 6 GiB worth of services on 4 GB of RAM. I
+paused my photo library app, which was the second largest, capped the
+memory of the other big services, and added a guard that pauses downloads
+and some background apps when memory pressure gets too high.</li>
+</ul>
+</li>
+</ol>
+<h2>Repositories</h2>
+<ul>
+<li><a href="https://github.com/georgesleen/nixos-config">github.com/georgesleen/nixos-config</a></li>
+</ul>
 
   </main>
 </body>

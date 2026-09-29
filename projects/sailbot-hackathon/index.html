@@ -6,12 +6,14 @@
   
   <title>Sailbot Hackathon - George Sleen</title>
   
-  <meta name="description" content="A YOLO-to-RTL experiment, a reproducible Sky130 flow, and an unfinished smart-glasses schematic." />
+  <meta name="description" content="The SuperVisor: smart glasses that turn what a camera sees into haptic feedback, with a custom neural network chip." />
   <link rel="canonical" href="https://georgesleen.github.io/projects/sailbot-hackathon/" />
   <meta property="og:title" content="Sailbot Hackathon" />
-  <meta property="og:description" content="A YOLO-to-RTL experiment, a reproducible Sky130 flow, and an unfinished smart-glasses schematic." />
+  <meta property="og:description" content="The SuperVisor: smart glasses that turn what a camera sees into haptic feedback, with a custom neural network chip." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://georgesleen.github.io/projects/sailbot-hackathon/" />
+  
+  <meta property="og:image" content="https://georgesleen.github.io/projects/sailbot-hackathon/media/supervisor-render.png" />
   
   <link rel="icon" href="/images/favicon.ico" />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
@@ -30,11 +32,111 @@
   </nav>
   <main>
     <h1>Sailbot Hackathon</h1>
-<p>March 2026, Sailbot-sponsored hackathon, &quot;elec-larpers&quot; team. Our goal was to put a YOLO object-detection model onto a custom Sky130 ASIC.</p>
-<p>The pipeline was YOLO → hls4ml → C++ → Bambu → Verilog RTL → LibreLane → Sky130. I brought up the Nix-based LibreLane environment, got the generated RTL through the handoff, and ran a feasibility check on whether the design could plausibly fit.</p>
-<p>It couldn't. The generated top level instantiates 25 behavioral 2-read/2-write SRAM macros totalling <code>396.55 Mbits</code>. Even if I ignore the port mismatch and map the raw bit count onto Sky130's available single-port-ish macros, the lower bound is 24,204 SRAM macros and about <code>6886.969 mm²</code> of macro area — before anything for the actual 2R2W behavior, logic, routing, or margin. The useful output wasn't a tapeout candidate; it was the reproducible LibreLane flow and an explicit number for why the design didn't fit.</p>
-<h2>Glasses controller</h2>
-<p>Alongside the ASIC work, I did some schematic work on a &quot;glasses-control&quot; PCB for the team's smart-glasses idea. The hierarchical sheets cover the STM32 controller, camera interfaces, IMU, haptics, and the accelerator interface. The board file (<code>glasses-control.kicad_pcb</code>) is empty — no footprints placed, no routing, no fabrication. It stopped at schematic.</p>
+<p><em>Working on our design (left) and our team at the end of the competition (right)</em></p>
+<p><img src="media/team-photos.jpg" alt="Our team"></p>
+<h2>Overview</h2>
+<p>In March 2026 I competed in UBC Sailbot's design competition with Avi Guha,
+Samuel Sjoden, and Wayne Sudanartha.</p>
+<p>We designed &quot;The SuperVisor&quot;, a pair of smart glasses that help visually
+impaired people get around by turning what a camera sees into small taps on the
+side of their head.</p>
+<p><em>The SuperVisor</em></p>
+<p><img src="media/supervisor-render.png" alt="The SuperVisor"></p>
+<p>My main contributions were:</p>
+<ul>
+<li>Setting up the flow to turn our neural network chip's Verilog into a silicon
+layout</li>
+<li>The MCU schematic for the glasses control board</li>
+</ul>
+<h2>Motivation</h2>
+<p>Current navigation aids for the visually impaired are often bulky, loud, or draw
+attention to the person using them. We wanted something that looks like a normal
+pair of glasses, and uses quiet taps instead of audio so the feedback stays
+private.</p>
+<h2>Architecture</h2>
+<p><em>System diagram</em></p>
+<p><img src="media/system-diagram.png" alt="System diagram"></p>
+<p>An ESP32-S3 sits at the center of the glasses. It talks to a phone over
+Bluetooth for things like GPS navigation, and to the IMU and haptic drivers over
+I2C.</p>
+<p>The camera doesn't go to the ESP32 at all. It goes straight into a neural
+processing unit (NPU), a chip we designed to run an object detection model. Even
+a small model like YOLO26 nano has 2.4 million parameters, which is too much for
+a microcontroller to run in real time, so the NPU runs the model and only sends
+the ESP32 what it found over UART.</p>
+<h2>Implementation</h2>
+<h3>Neural net</h3>
+<p>We used Ultralytics' YOLO26 nano model to detect objects in the camera feed,
+like people and phones.</p>
+<p><em>Example YOLO run detecting a person and a cell phone</em></p>
+<p><img src="media/yolo-detection.png" alt="YOLO detection"></p>
+<h3>Model to silicon</h3>
+<p>Turning the model into a chip took four steps:</p>
+<ol>
+<li>Convert the Python model to C++ with hls4ml</li>
+<li>Convert the C++ to Verilog with Bambu HLS, which split the network into 24
+stages</li>
+<li>Turn the Verilog into a physical layout with LibreLane</li>
+<li>Output a GDSII file, the file you'd actually send to a fab, on the SkyWater
+130 nm process</li>
+</ol>
+<p><em>Model to silicon flow</em></p>
+<p><img src="media/model-to-silicon.png" alt="Model to silicon"></p>
+<p>My part was steps 3 and 4. I set up LibreLane in a Nix dev shell so everyone on
+the team could get the exact same tools with one command, and then got our
+generated Verilog through to a GDSII file.</p>
+<p><em>Layout of the NPU</em></p>
+<p><img src="media/npu-gdsii.png" alt="NPU GDSII"></p>
+<h3>Glasses control board</h3>
+<p>I did the MCU schematic for the control board. The ESP32-S3 shares one I2C bus
+with a BNO086 IMU and two DRV2605 haptic drivers, one for each arm of the
+glasses. Both haptic drivers have the same I2C address, so each one gets its own
+enable pin. Since it was a hackathon we ran out of time, and only got as far as
+the schematic.</p>
+<p><em>MCU schematic</em></p>
+<p><img src="media/mcu-schematic.png" alt="MCU schematic"></p>
+<h3>Power module</h3>
+<p>Our team also designed a power module with Qi wireless charging and overcharge
+protection, small enough to fit inside the frame of the glasses.</p>
+<p><em>Power module PCB</em></p>
+<p><img src="media/power-module-pcb.png" alt="Power module PCB"></p>
+<h2>Challenges</h2>
+<ol>
+<li>Our chip layout didn't have any real memory in it
+<ul>
+<li>The generated Verilog stores the model's weights and results in 25
+memories totaling about 396 Mbits. The Sky130 process doesn't have memory
+blocks anywhere near that big, and building it out of the ones it does have
+would take at least 24,204 of them, about 6,887 mm² of silicon. With the
+time we had, I ran the flow with the memory left as a placeholder, which
+gave us a 250 µm × 250 µm layout of just the logic.</li>
+</ul>
+</li>
+<li>We ran out of time
+<ul>
+<li>It was a hackathon, so a lot of the design stopped partway. The control
+board never got past the schematic, and the chip layout only covers the
+logic.</li>
+</ul>
+</li>
+</ol>
+<h2>Presentation</h2>
+<p><object data="media/presentation.pdf" type="application/pdf" width="100%" height="600px"></object></p>
+<h2>Repositories</h2>
+<ul>
+<li>YOLO model:
+<a href="https://github.com/elec-larpers/yolo-testing">github.com/elec-larpers/yolo-testing</a></li>
+<li>Neural net to C++ to RTL:
+<a href="https://github.com/elec-larpers/ModelToRTL">github.com/elec-larpers/ModelToRTL</a></li>
+<li>RTL to GDSII:
+<a href="https://github.com/elec-larpers/asic-flow">github.com/elec-larpers/asic-flow</a></li>
+<li>Glasses control board:
+<a href="https://github.com/elec-larpers/glasses-control">github.com/elec-larpers/glasses-control</a></li>
+<li>Power control board:
+<a href="https://github.com/elec-larpers/powermodule">github.com/elec-larpers/powermodule</a></li>
+</ul>
+<hr>
+<p><em>Our team ended up winning the competition!</em></p>
 
   </main>
 </body>

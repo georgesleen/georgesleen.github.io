@@ -6,10 +6,10 @@
   
   <title>Phased Array Sonar - George Sleen</title>
   
-  <meta name="description" content="Power, transmit, and receive electronics for an ultrasonic array, still in design." />
+  <meta name="description" content="A microphone array sonar that Josh Himmens and I are designing." />
   <link rel="canonical" href="https://georgesleen.github.io/projects/phased-array-sonar/" />
   <meta property="og:title" content="Phased Array Sonar" />
-  <meta property="og:description" content="Power, transmit, and receive electronics for an ultrasonic array, still in design." />
+  <meta property="og:description" content="A microphone array sonar that Josh Himmens and I are designing." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://georgesleen.github.io/projects/phased-array-sonar/" />
   
@@ -32,20 +32,97 @@
   </nav>
   <main>
     <h1>Phased Array Sonar</h1>
+<p><em>Top-level schematic of the first version of the board</em></p>
 <p><img src="media/schematic-toplevel.png" alt="Top-level schematic"></p>
-<p>Joshua Himmens and I are building the electronics for an ultrasonic sonar array. There's a main board design, a TX/RX dev board, some SPICE work on the receive amplifier, and a shared KiCad library. There is not a completed and tested phased-array sonar.</p>
-<p>I designed the power tree and the transmit-side H-bridge. Josh designed most of the receive path — the MEMS microphone frontend, the per-channel preamps, and the receive amplifier chain.</p>
-<h2>Power</h2>
-<p>The board can run from USB-C or an XT60 (battery or bench supply) through a power mux with ideal-diode ORing. From there the tree derives every rail the rest of the board needs — 5 V to 12 V boost (TPS55340), an inverting buck-boost for the negative rail (TPS63700), an adjustable 3.3 V buck for digital, a -10 V LDO (LM337), a 12 V to 10 V LDO, and a 2.75 V LDO.</p>
-<p><img src="media/power-supply-hierarchy.png" alt="Power supply hierarchy"></p>
-<p>The inverting buck-boost was the hardest single stage. I still keep <code>inverting_buck_boost_OLD.kicad_sch</code> around because at one point my commit message on that stage was &quot;Do some more questionable math for the inverting buck boost&quot;, and I want the reference.</p>
-<p>The transmit H-bridge sheet has an unresolved detail. It's labelled <code>20 kHz</code>, but the Murata MA40S4S transducer is a <code>40 kHz</code> part. That mismatch needs fixing before either number means anything on the bench.</p>
-<h2>Receive and tooling</h2>
-<p>Josh's receive design uses SPV0142LR5H-1 MEMS microphones feeding a multi-stage amplifier, with a separate <code>rx_amp_sim/</code> KiCad project for iterating on the amplifier in SPICE. The receive chain itself hasn't been built and characterized.</p>
-<p>I merged the old <code>sonar-v1-pcb</code> and <code>tx-rx-dev-board</code> repos into this monorepo and wrote the shared library tooling. <code>sonar-library/setup-kicad.py</code> (PEP 723 inline metadata) registers the library with KiCad's global tables and sets the path variables, and refuses to run while KiCad is open so it doesn't clobber the config.</p>
-<p><img src="media/pcb-top.png" alt="PCB layout"></p>
-<p>Next real milestone is bringing up the rails and one transmit/receive channel. There is no array-control software or end-to-end ranging result yet.</p>
-<p><a href="https://github.com/fizzy-sonar/sonar-hardware">github.com/fizzy-sonar/sonar-hardware</a></p>
+<h2>Overview</h2>
+<p>Josh Himmens and I are designing a sonar that uses a grid of microphones to find
+both how far away something is and which direction it's in. A speaker sends out
+a short chirp, and since the echo reaches each microphone at a slightly
+different time, we can work out where it came from.</p>
+<p>The project is still in design, and none of it has been tested on real hardware
+yet.</p>
+<p>Josh designed the receive side and has led the redesign since. I was in charge
+of power for the first version of the board. My main contributions were:</p>
+<ul>
+<li>Designing the power supply converters</li>
+<li>A power mux so the board can run from either USB-C or a battery</li>
+<li>Starting the transmit driver</li>
+<li>Setting up our shared KiCad part library and merging our repos into one</li>
+</ul>
+<h2>Architecture</h2>
+<p>The first version had 24 analog microphones split into three groups of eight.
+Each microphone had its own amplifier and filter, and each group went to its own
+8-channel ADC. All three ADCs start sampling on the same signal so every
+microphone gets measured at the same instant, which matters because the
+direction of an echo comes from the timing differences between microphones.</p>
+<p>Between the ADCs, amplifiers, microphones, and transmitter, that design needed a
+LOT of different supply voltages, including +10 V and -10 V for the ADCs.</p>
+<p>Since then, Josh has redesigned the receive side around digital microphones that
+connect straight to an FPGA. That removes the ADCs, the amplifiers, and most of
+the power supplies, which makes the board a lot easier to get right with the
+time we have, at the cost of a bit more noise. The FPGA sends the raw microphone
+data to a laptop over USB, and all of the signal processing happens in Python on
+the laptop because changing Python is much faster than changing FPGA code.</p>
+<p>The new layout is a 5x5 grid of microphones with the middle spot left for the
+transmitter. The transmitter plugs in through a connector, so we can try
+different ones without making a new board.</p>
+<h2>Implementation</h2>
+<h3>Power</h3>
+<p>The board can run from USB-C or from an XT60 connector for a battery or bench
+supply. USB-C without USB-PD only gives us 5 V at 900 mA, which isn't enough for
+the transmitter, so the XT60 is there for anything that needs more.</p>
+<p>The two inputs are combined with ideal diodes, which act like normal diodes but
+with a much smaller voltage drop. Whichever input is higher powers the board,
+neither input can feed back into the other, and the board is protected if a
+supply gets plugged in backwards.</p>
+<p>The USB spec only allows 10 µF of capacitance on the USB power line to limit
+inrush current, so I kept the capacitance on the USB input under that.</p>
+<p>For each converter I worked through the chip's datasheet design procedure and
+wrote my calculations on the schematic next to the datasheet sections I used, so
+anyone checking a part value can see where it came from. The first version had:</p>
+<ul>
+<li>A 12 V boost converter for the transmitter</li>
+<li>A -12 V inverting converter, followed by a linear regulator down to -10 V for
+the ADCs</li>
+<li>A 2.75 V linear regulator for the microphones</li>
+</ul>
+<p>After the switch to digital microphones, the negative supplies and the 2.75 V
+regulator weren't needed anymore and were removed. The 12 V boost and the input
+mux are still in the current design, along with a 3.3 V converter Josh added for
+the digital side and the microphones.</p>
+<p><em>12 V boost converter</em></p>
+<p><img src="media/12v-boost-schematic.png" alt="12 V boost converter schematic"></p>
+<h3>Transmit</h3>
+<p>I started the transmit side on an H-bridge driver running from the 12 V rail. An
+H-bridge can flip which side of the transducer is driven high, so the transducer
+sees a 24 V swing from a 12 V supply. Josh has since finished wiring it up and
+added the connector for the transducer.</p>
+<h3>Tooling</h3>
+<p>We started with separate repos for the main board, a single-channel dev board,
+and our part library. I merged them into one repo so everything shares one
+library and one history, and wrote a setup script that adds the library to
+KiCad, so either of us can open the boards on a new machine without broken part
+links.</p>
+<h2>Challenges</h2>
+<ol>
+<li>I couldn't trust my math for the first version of the -12 V supply
+<ul>
+<li>Solution: I had started with a regular buck converter chip wired up to make
+a negative voltage. The datasheet's design equations assumed the converter
+would run in continuous mode, but at our 30 mA load it would be running in
+discontinuous mode, so they didn't really apply. I switched to the TPS63700,
+a converter made for negative outputs with a design procedure for exactly
+this, and redid the calculations from its datasheet.</li>
+</ul>
+</li>
+</ol>
+<p><em>-12 V inverting converter</em></p>
+<p><img src="media/inverting-converter-schematic.png" alt="-12 V inverting converter schematic"></p>
+<h2>Repositories</h2>
+<ul>
+<li>Hardware:
+<a href="https://github.com/fizzy-sonar/sonar-hardware">github.com/fizzy-sonar/sonar-hardware</a></li>
+</ul>
 
   </main>
 </body>

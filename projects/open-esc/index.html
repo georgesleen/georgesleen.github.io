@@ -6,10 +6,10 @@
   
   <title>Open ESC - George Sleen</title>
   
-  <meta name="description" content="An open-source electronic speed controller with firmware written in Rust." />
+  <meta name="description" content="A three-phase brushless motor driver on a breadboard, with firmware in Rust for the RP2040." />
   <link rel="canonical" href="https://georgesleen.github.io/projects/open-esc/" />
   <meta property="og:title" content="Open ESC" />
-  <meta property="og:description" content="An open-source electronic speed controller with firmware written in Rust." />
+  <meta property="og:description" content="A three-phase brushless motor driver on a breadboard, with firmware in Rust for the RP2040." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://georgesleen.github.io/projects/open-esc/" />
   
@@ -32,24 +32,108 @@
   </nav>
   <main>
     <h1>Open ESC</h1>
-<p>I've used a lot of brushless motors without really knowing what happens inside the ESC. Open ESC is an attempt at doing both halves myself — a discrete three-phase power stage and Rust firmware for the RP2040 using <a href="https://github.com/embassy-rs/embassy">Embassy</a>.</p>
-<h2>Hardware</h2>
-<p>The first version fed the high-side gates from a boost converter. It could drive LEDs and produce phase waveforms, but it kept killing the high-side MOSFETs on switching.</p>
-<p><img src="media/dead-mosfets_2025-09-20.jpg" alt="Dead MOSFETs"></p>
-<p>I switched to a bootstrap high-side drive and iterated on the bootstrap capacitor (initially 10 µF, ended up at 100 nF). That got clean phase-to-phase commutation on the bench.</p>
-<p><img src="media/bootstrap-high-side_2025-09-20.png" alt="Bootstrap high side"></p>
-<p><img src="media/working-commutation-phase-ab_2025_09-20.png" alt="Working commutation"></p>
-<p>Next problem was shoot-through. Complementary high-side/low-side PWM with an explicit dead-time offset, checked on the scope:</p>
-<p><img src="media/complementary-pwm-with-deadtime.png" alt="Complementary PWM with deadtime"></p>
-<p><video src="media/bootstrap-led-commutation_2025-09-20.mp4" controls style="width:100%; height:auto; display:block;"></video></p>
-<h2>Firmware</h2>
-<p>The firmware is Embassy on the RP2040. It has a three-half-bridge driver, complementary PWM with dead-time calculation, and a six-step trapezoidal commutation table. I've also messed with sinusoidal commutation. Neither has sensorless feedback yet.</p>
-<p><img src="media/rust-code.png" alt="Rust firmware"></p>
-<p><img src="media/inverter-gate-voltages_2025-10-01.png" alt="Inverter gate voltages"></p>
-<p>Back-EMF zero-crossing detection, reliable sensorless startup, and closed-loop timing are all still ahead, and there is no saved test of the controller actually turning a motor under load. So far there's a power stage and firmware that produce the expected gate and phase waveforms on the bench.</p>
+<p><em>Breadboarded inverter driven by a Raspberry Pi Pico</em></p>
+<p><img src="media/thumbnail.png" alt="Breadboarded inverter"></p>
+<h2>Overview</h2>
+<p>Open ESC is my attempt at building an electronic speed controller (ESC) for
+brushless motors from scratch. It's a three-phase inverter built out of discrete
+MOSFETs and transistors on a breadboard, controlled by a Raspberry Pi Pico
+running firmware I wrote in Rust.</p>
+<p>I focused on:</p>
 <ul>
-<li><a href="https://github.com/georgesleen/open-esc-hardware">Hardware</a></li>
-<li><a href="https://github.com/georgesleen/open-esc-firmware">Firmware</a></li>
+<li>The gate drive for the high side MOSFETs</li>
+<li>Firmware to step through the six-step commutation sequence</li>
+<li>Complementary PWM with dead time, so the two MOSFETs in a phase are never on
+at the same time</li>
+</ul>
+<h2>Motivation</h2>
+<ul>
+<li>Build an ESC to drive sensorless brushless dc motors.</li>
+<li>Learn embedded Rust.</li>
+</ul>
+<h2>Architecture</h2>
+<p>Each of the three motor phases is a half bridge, one MOSFET to the supply and
+one to ground. The Pico drives each half bridge from its own PWM slice, and the
+firmware decides whether each phase is pulled high, pulled low, or left
+floating.</p>
+<p>The high side MOSFETs are N-channel, so their gates have to be driven above the
+supply voltage to turn on. My first version made that higher voltage with a
+separate 555 boost converter, based on a design from Greg. The current version
+uses a bootstrap drive instead, where a capacitor charges up while the phase is
+low and then lifts the gate above the supply when the phase switches high.</p>
+<p>For testing I put LEDs between the phases in place of a motor, so I could see
+the commutation sequence without risking a motor.</p>
+<h2>Implementation</h2>
+<h3>Bootstrap drive</h3>
+<p>I simulated the bootstrap circuit in Falstad before building it. On the bench
+the gate sits above the phase voltage while the high side is on and slowly
+sags as the capacitor discharges, which is why a bootstrap drive only works as
+long as the phase keeps switching.</p>
+<p><em>Gate (orange) and phase A (blue) with the high side switched on by hand, Vcc =
+8 V</em></p>
+<p><img src="media/phase-a-scoped_2025-09-20.png" alt="Phase A on scope"></p>
+<h3>Firmware</h3>
+<p>I wrote the firmware in Rust with Embassy on the RP2040, since learning embedded
+Rust was half the point of the project. It has a small half bridge driver that
+can set a phase to a PWM duty cycle, to low, or to floating, and a task that
+walks through a six-step commutation table slowly enough to follow on the LEDs
+and the scope.</p>
+<p>I also tried a sinusoidal drive on a separate branch, where each phase's duty
+cycle follows a sine wave 120° apart from the others.</p>
+<p><em>Commutation with the LEDs standing in for the motor</em></p>
+<p><video src="media/bootstrap-led-commutation_2025-09-20.mp4" controls style="width:100%; height:auto; display:block;"></video></p>
+<h3>Complementary PWM</h3>
+<p>Next I changed each half bridge to switch its high and low side opposite each
+other from the same PWM slice, with about 1 µs of dead time between them, so
+the two MOSFETs in a phase are never on together and never short the supply to
+ground.</p>
+<p><em>High and low side PWM with dead time from the Pico (left), and the gate
+voltages on the inverter (right)</em></p>
+<p><img src="media/complementary-pwm-and-gate-voltages.png" alt="Complementary PWM and gate voltages"></p>
+<h2>Challenges</h2>
+<ol>
+<li>
+<p>The boost converter version kept killing the high side MOSFETs</p>
+<ul>
+<li>Solution: I didn't track down exactly why they were dying. Instead I moved
+to a bootstrap high side drive, which doesn't need a separate supply at
+all.</li>
+</ul>
+<p><em>Dead high side MOSFETs (left) and the bootstrap drive that replaced the
+boost converter (right)</em></p>
+<p><img src="media/dead-mosfets-and-bootstrap-drive.jpg" alt="Dead MOSFETs and bootstrap drive"></p>
+</li>
+<li>
+<p>Commutation that worked with the boost converter came out wrong with the
+bootstrap drive</p>
+<ul>
+<li>Solution: I first assumed it was a logic bug, but PWM slices 3, 4, and 5 on
+the Pico seemed to be fried. I moved the phases onto other slices and
+dropped the bootstrap capacitor from 10 µF to 100 nF, and after that phases
+A and B commutated cleanly.</li>
+</ul>
+<p><em>Phase A (orange) and phase B (blue) before (left) and after (right) the
+fix, Vcc = 8 V</em></p>
+<p><img src="media/commutation-before-after.png" alt="Commutation before and after"></p>
+</li>
+</ol>
+<h2>Next steps</h2>
+<p>The ESC hasn't spun a motor yet, and there's no back EMF sensing, so it can't
+run sensorless yet either. The plan from here is:</p>
+<ul>
+<li>Run a motor</li>
+<li>Add shunt resistors and start measuring back EMF</li>
+<li>Look at a totem pole gate driver</li>
+<li>Move the circuit off the breadboard onto a dev PCB</li>
+<li>Try out different control approaches, from a simple PID to a linear quadratic
+regulator</li>
+</ul>
+<h2>Repositories</h2>
+<ul>
+<li>Hardware:
+<a href="https://github.com/georgesleen/open-esc-hardware">github.com/georgesleen/open-esc-hardware</a></li>
+<li>Firmware:
+<a href="https://github.com/georgesleen/open-esc-firmware">github.com/georgesleen/open-esc-firmware</a></li>
 </ul>
 
   </main>
