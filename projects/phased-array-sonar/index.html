@@ -35,89 +35,29 @@
 <p><em>Top-level schematic of the first version of the board</em></p>
 <p><img src="media/schematic-toplevel.png" alt="Top-level schematic"></p>
 <h2>Overview</h2>
-<p>Josh Himmens and I are designing a sonar that uses a grid of microphones to find
-both how far away something is and which direction it's in. A speaker sends out
-a short chirp, and since the echo reaches each microphone at a slightly
-different time, we can work out where it came from.</p>
-<p>The project is still in design, and none of it has been tested on real hardware
-yet.</p>
-<p>Josh designed the receive side and has led the redesign since. I was in charge
-of power for the first version of the board. My main contributions were:</p>
-<ul>
-<li>Designing the power supply converters</li>
-<li>A power mux so the board can run from either USB-C or a battery</li>
-<li>Starting the transmit driver</li>
-<li>Setting up our shared KiCad part library and merging our repos into one</li>
-</ul>
+<p>Josh Himmens and I are designing a 2D phased-array sonar that estimates both range and bearing from the arrival-time differences across a microphone grid. It's still in the schematic stage and hasn't been built or tested on hardware yet.</p>
+<p>Josh designed the receive chain and has led the redesign since. I owned the power architecture for rev 1 (converters and USB-C/battery input mux), started the transmit H-bridge driver, and merged our separate board and library repos into a single KiCad repo.</p>
 <h2>Architecture</h2>
-<p>The first version had 24 analog microphones split into three groups of eight.
-Each microphone had its own amplifier and filter, and each group went to its own
-8-channel ADC. All three ADCs start sampling on the same signal so every
-microphone gets measured at the same instant, which matters because the
-direction of an echo comes from the timing differences between microphones.</p>
-<p>Between the ADCs, amplifiers, microphones, and transmitter, that design needed a
-LOT of different supply voltages, including +10 V and -10 V for the ADCs.</p>
-<p>Since then, Josh has redesigned the receive side around digital microphones that
-connect straight to an FPGA. That removes the ADCs, the amplifiers, and most of
-the power supplies, which makes the board a lot easier to get right with the
-time we have, at the cost of a bit more noise. The FPGA sends the raw microphone
-data to a laptop over USB, and all of the signal processing happens in Python on
-the laptop because changing Python is much faster than changing FPGA code.</p>
-<p>The new layout is a 5x5 grid of microphones with the middle spot left for the
-transmitter. The transmitter plugs in through a connector, so we can try
-different ones without making a new board.</p>
-<h2>Implementation</h2>
-<h3>Power</h3>
-<p>The board can run from USB-C or from an XT60 connector for a battery or bench
-supply. USB-C without USB-PD only gives us 5 V at 900 mA, which isn't enough for
-the transmitter, so the XT60 is there for anything that needs more.</p>
-<p>The two inputs are combined with ideal diodes, which act like normal diodes but
-with a much smaller voltage drop. Whichever input is higher powers the board,
-neither input can feed back into the other, and the board is protected if a
-supply gets plugged in backwards.</p>
-<p>The USB spec only allows 10 µF of capacitance on the USB power line to limit
-inrush current, so I kept the capacitance on the USB input under that.</p>
-<p>For each converter I worked through the chip's datasheet design procedure and
-wrote my calculations on the schematic next to the datasheet sections I used, so
-anyone checking a part value can see where it came from. The first version had:</p>
+<p>Rev 1 used 24 analog microphones split into three banks of eight, each with its own front-end amp, filter, and simultaneous-sampling 8-channel ADC. Between the ADCs, op-amps, mics, and transmitter, that rev needed a lot of rails, including +10 V and -10 V for the ADCs.</p>
+<p>Since then, Josh switched the receive side to digital microphones wired straight into an FPGA. That drops the ADCs, analog front ends, and most of the rails at the cost of a bit more noise, which is a much better trade for actually getting a board spun. The FPGA streams raw samples over USB to a laptop where beamforming runs in Python.</p>
+<p>The board lays out the mics in a 5x5 grid with the center spot open for a plug-in transducer connector so we can swap transmitters without respinning the PCB.</p>
+<h2>Power</h2>
+<p>The board runs from either USB-C or an XT60 battery/bench input. Plain 5 V / 900 mA USB-C isn't enough for full transmit power, so the XT60 handles higher-power runs. Both inputs OR together through ideal diodes for reverse-polarity protection and automatic switchover, with total USB-C input capacitance kept under the 10 µF USB inrush limit.</p>
+<p>For each converter, I worked through the datasheet design procedure and put the equations and component derivations directly on the schematic sheet so part choices are easy to audit. Rev 1 had:</p>
 <ul>
-<li>A 12 V boost converter for the transmitter</li>
-<li>A -12 V inverting converter, followed by a linear regulator down to -10 V for
-the ADCs</li>
-<li>A 2.75 V linear regulator for the microphones</li>
+<li>A 12 V boost converter for the transmit stage</li>
+<li>A -12 V inverting converter followed by an LDO to -10 V for the ADCs</li>
+<li>A 2.75 V LDO for the analog mics</li>
 </ul>
-<p>After the switch to digital microphones, the negative supplies and the 2.75 V
-regulator weren't needed anymore and were removed. The 12 V boost and the input
-mux are still in the current design, along with a 3.3 V converter Josh added for
-the digital side and the microphones.</p>
+<p>After moving to digital mics, the negative rails and 2.75 V LDO came off the board. The 12 V boost and ideal-diode input mux stayed, joined by a 3.3 V rail Josh added for the digital side.</p>
 <p><em>12 V boost converter</em></p>
 <p><img src="media/12v-boost-schematic.png" alt="12 V boost converter schematic"></p>
-<h3>Transmit</h3>
-<p>I started the transmit side on an H-bridge driver running from the 12 V rail. An
-H-bridge can flip which side of the transducer is driven high, so the transducer
-sees a 24 V swing from a 12 V supply. Josh has since finished wiring it up and
-added the connector for the transducer.</p>
-<h3>Tooling</h3>
-<p>We started with separate repos for the main board, a single-channel dev board,
-and our part library. I merged them into one repo so everything shares one
-library and one history, and wrote a setup script that adds the library to
-KiCad, so either of us can open the boards on a new machine without broken part
-links.</p>
-<h2>Challenges</h2>
-<ol>
-<li>I couldn't trust my math for the first version of the -12 V supply
-<ul>
-<li>Solution: I had started with a regular buck converter chip wired up to make
-a negative voltage. The datasheet's design equations assumed the converter
-would run in continuous mode, but at our 30 mA load it would be running in
-discontinuous mode, so they didn't really apply. I switched to the TPS63700,
-a converter made for negative outputs with a design procedure for exactly
-this, and redid the calculations from its datasheet.</li>
-</ul>
-</li>
-</ol>
+<p>For the rev 1 -12 V rail, I initially tried wiring a standard buck controller as an inverting buck-boost, but its datasheet equations assumed continuous conduction mode while our 30 mA load would run in DCM. I switched to a TPS63700 inverting converter with an explicit DCM/CCM procedure and redid the design from scratch.</p>
 <p><em>-12 V inverting converter</em></p>
 <p><img src="media/inverting-converter-schematic.png" alt="-12 V inverting converter schematic"></p>
+<h2>Transmit &amp; Tooling</h2>
+<p>I started the transmit stage as a 12 V H-bridge driver so the transducer sees a 24 V peak-to-peak swing. Josh finished wiring it up and added the transducer connector.</p>
+<p>We also started with separate repos for the main board, a single-channel dev board, and the shared KiCad library. I merged them into one repo with a setup script that registers the project libraries in KiCad so either of us can clone and open schematics without broken symbols or footprints.</p>
 <h2>Repositories</h2>
 <ul>
 <li>Hardware:

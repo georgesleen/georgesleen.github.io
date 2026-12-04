@@ -35,91 +35,38 @@
 <p><em>Working on our design (left) and our team at the end of the competition (right)</em></p>
 <p><img src="media/team-photos.jpg" alt="Our team"></p>
 <h2>Overview</h2>
-<p>In March 2026 I competed in UBC Sailbot's design competition with Avi Guha,
-Samuel Sjoden, and Wayne Sudanartha.</p>
-<p>We designed &quot;The SuperVisor&quot;, a pair of smart glasses that help visually
-impaired people get around by turning what a camera sees into small taps on the
-side of their head.</p>
+<p>In March 2026 I competed in UBC Sailbot's design competition with Avi Guha, Samuel Sjoden, and Wayne Sudanartha. We designed <strong>The SuperVisor</strong>, a pair of smart glasses that give visually impaired users private haptic navigation cues via taps on the temples instead of audio prompts.</p>
 <p><em>The SuperVisor</em></p>
 <p><img src="media/supervisor-render.png" alt="The SuperVisor"></p>
-<p>My main contributions were:</p>
-<ul>
-<li>Setting up the flow to turn our neural network chip's Verilog into a silicon
-layout</li>
-<li>The MCU schematic for the glasses control board</li>
-</ul>
-<h2>Motivation</h2>
-<p>Current navigation aids for the visually impaired are often bulky, loud, or draw
-attention to the person using them. We wanted something that looks like a normal
-pair of glasses, and uses quiet taps instead of audio so the feedback stays
-private.</p>
+<p>My parts were the RTL-to-GDSII flow for the custom NPU and the MCU schematic for the glasses control board.</p>
 <h2>Architecture</h2>
 <p><em>System diagram</em></p>
 <p><img src="media/system-diagram.png" alt="System diagram"></p>
-<p>An ESP32-S3 sits at the center of the glasses. It talks to a phone over
-Bluetooth for things like GPS navigation, and to the IMU and haptic drivers over
-I2C.</p>
-<p>The camera doesn't go to the ESP32 at all. It goes straight into a neural
-processing unit (NPU), a chip we designed to run an object detection model. Even
-a small model like YOLO26 nano has 2.4 million parameters, which is too much for
-a microcontroller to run in real time, so the NPU runs the model and only sends
-the ESP32 what it found over UART.</p>
-<h2>Implementation</h2>
-<h3>Neural net</h3>
-<p>We used Ultralytics' YOLO26 nano model to detect objects in the camera feed,
-like people and phones.</p>
+<p>An ESP32-S3 handles Bluetooth to a phone (for GPS/routing) and talks to an IMU and two haptic drivers over I2C. Because even YOLO26 nano (2.4M parameters) is too heavy for an ESP32 in real time, the camera feeds a dedicated NPU that runs object detection and sends detections over UART to the MCU.</p>
+<h2>Model to Silicon</h2>
+<p>We ran Ultralytics' YOLO26 nano for object detection:</p>
 <p><em>Example YOLO run detecting a person and a cell phone</em></p>
 <p><img src="media/yolo-detection.png" alt="YOLO detection"></p>
-<h3>Model to silicon</h3>
-<p>Turning the model into a chip took four steps:</p>
+<p>The flow from model to SkyWater 130 nm GDSII had four stages:</p>
 <ol>
-<li>Convert the Python model to C++ with hls4ml</li>
-<li>Convert the C++ to Verilog with Bambu HLS, which split the network into 24
-stages</li>
-<li>Turn the Verilog into a physical layout with LibreLane</li>
-<li>Output a GDSII file, the file you'd actually send to a fab, on the SkyWater
-130 nm process</li>
+<li>Python model to C++ via <code>hls4ml</code></li>
+<li>C++ to 24-stage pipelined Verilog via Bambu HLS</li>
+<li>Synthesis and place-and-route with LibreLane</li>
+<li>GDSII output on Sky130</li>
 </ol>
 <p><em>Model to silicon flow</em></p>
 <p><img src="media/model-to-silicon.png" alt="Model to silicon"></p>
-<p>My part was steps 3 and 4. I set up LibreLane in a Nix dev shell so everyone on
-the team could get the exact same tools with one command, and then got our
-generated Verilog through to a GDSII file.</p>
-<p><em>Layout of the NPU</em></p>
+<p>I packaged LibreLane in a Nix dev shell so everyone on the team had identical tooling, then pushed the generated Verilog through to GDSII.</p>
+<p>The catch was on-chip memory: the HLS Verilog instantiated 25 memories totaling ~396 Mbits. Sky130 doesn't have SRAM macros remotely that large (building it from available macros would take 24,204 blocks, ~6,887 mm² of silicon). With hackathon time limits, I black-boxed the memories and ran the flow on the logic alone, which closed at 250 µm × 250 µm.</p>
+<p><em>Layout of the NPU logic</em></p>
 <p><img src="media/npu-gdsii.png" alt="NPU GDSII"></p>
-<h3>Glasses control board</h3>
-<p>I did the MCU schematic for the control board. The ESP32-S3 shares one I2C bus
-with a BNO086 IMU and two DRV2605 haptic drivers, one for each arm of the
-glasses. Both haptic drivers have the same I2C address, so each one gets its own
-enable pin. Since it was a hackathon we ran out of time, and only got as far as
-the schematic.</p>
+<h2>Hardware</h2>
+<p>I drew the MCU schematic for the control board: an ESP32-S3 sharing one I2C bus with a BNO086 IMU and two DRV2605 haptic drivers (one per temple arm). Since both DRV2605s have the same fixed I2C address, each gets its own enable pin. We ran out of time before starting PCB layout.</p>
 <p><em>MCU schematic</em></p>
 <p><img src="media/mcu-schematic.png" alt="MCU schematic"></p>
-<h3>Power module</h3>
-<p>Our team also designed a power module with Qi wireless charging and overcharge
-protection, small enough to fit inside the frame of the glasses.</p>
+<p>Our teammates also designed a compact Qi wireless charging and overcharge-protection power module sized to fit inside the glasses frame.</p>
 <p><em>Power module PCB</em></p>
 <p><img src="media/power-module-pcb.png" alt="Power module PCB"></p>
-<h2>Challenges</h2>
-<ol>
-<li>Our chip layout didn't have any real memory in it
-<ul>
-<li>The generated Verilog stores the model's weights and results in 25
-memories totaling about 396 Mbits. The Sky130 process doesn't have memory
-blocks anywhere near that big, and building it out of the ones it does have
-would take at least 24,204 of them, about 6,887 mm² of silicon. With the
-time we had, I ran the flow with the memory left as a placeholder, which
-gave us a 250 µm × 250 µm layout of just the logic.</li>
-</ul>
-</li>
-<li>We ran out of time
-<ul>
-<li>It was a hackathon, so a lot of the design stopped partway. The control
-board never got past the schematic, and the chip layout only covers the
-logic.</li>
-</ul>
-</li>
-</ol>
 <h2>Presentation</h2>
 <p><object data="media/presentation.pdf" type="application/pdf" width="100%" height="600px"></object></p>
 <h2>Repositories</h2>
