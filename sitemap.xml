@@ -1,16 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://georgesleen.github.io/</loc>
+    <loc>https://georgesleen.github.io/projects/cloud-chamber/</loc>
   </url>
   <url>
-    <loc>https://georgesleen.github.io/projects/</loc>
+    <loc>https://georgesleen.github.io/projects/mini-metal-foundry/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/wifi-dorm-lights/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/blog/dorm-light/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/subc-propeller-design/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/8-bit-computer/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/microcontrollerless-servo/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/microcouple/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/blog/mint-switch/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/blog/st-clones/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/blog/blue-robotics/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/blog/T480s-btrfs/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/autonomous-pet-retrieval-robot/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/open-esc/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/blog/genq-hackathon/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/enph353/</loc>
   </url>
   <url>
     <loc>https://georgesleen.github.io/blog/</loc>
   </url>
   <url>
+    <loc>https://georgesleen.github.io/</loc>
+  </url>
+  <url>
     <loc>https://georgesleen.github.io/courses/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/sailbot-hackathon/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/phased-array-sonar/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/kitest/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/plrs-imu/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/ubc-sailbot/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/nixos-config/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/fizzbot/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/pcb-debug-interface/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/projects/photonics-lab/</loc>
+  </url>
+  <url>
+    <loc>https://georgesleen.github.io/experience/</loc>
   </url>
   <url>
     <loc>https://georgesleen.github.io/resume.pdf</loc>
