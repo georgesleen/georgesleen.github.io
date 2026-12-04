@@ -34,21 +34,21 @@
     <h1>Fizzbot</h1>
 <p><img src="media/thumbnail.png" alt="Fizzbot"></p>
 <h2>Overview</h2>
-<p>Fizzbot is a Discord bot trained on our UBC Engineering Physics Discord server so it talks like the people in it. The current version (<code>v3.1</code>) is a fine-tuned Qwen2.5-1.5B model quantized to <code>Q4_K_M</code> GGUF and running locally through Ollama on a Raspberry Pi 4.</p>
+<p>Fizzbot is a Discord bot trained on our UBC Engineering Physics server so it talks like the people in it. This is the third version. It's a fine-tuned Qwen2.5-1.5B running locally through Ollama on a Raspberry Pi 4.</p>
 <p><img src="media/pipeline.svg" alt="Fizzbot v3 training and deployment pipeline"></p>
-<h2>Data &amp; Prompt Format</h2>
-<p>I export channels with Discrub, scrub them, and split the logs into short conversation windows ending on the bot's turn so the model only has to predict one reply:</p>
+<h2>Data</h2>
+<p>I exported channels with Discrub, cleaned them up, and split the logs into short conversation windows that end on the bot's turn. That way the model only has to predict one reply:</p>
 <pre><code class="language-text">alex: did anyone finish the lab
 sam: no the second part is broken
 george: @fizzbot what do you think
 fizzbot:
 </code></pre>
-<p>Some conversations are held out for evaluation. Pinned messages, actual answers to questions, and past bot replies that people liked get upsampled in the training set. Targets that look like pasted chat logs or repeated context lines get dropped.</p>
-<h2>Training &amp; Preference Tuning (SFT + DPO)</h2>
-<p>For <code>v3.0</code>, I trained a LoRA adapter on Qwen2.5-1.5B over about 59,000 messages from the server, then merged the weights and quantized the model to <code>Q4_K_M</code> for Ollama. Training runs in a Nix dev shell with checkpoint resuming, and it pauses automatically if my laptop switches to battery.</p>
-<p>In <code>v3.1</code>, I added Direct Preference Optimization (DPO) using 524 ranked reply pairs collected right in the server. Every day, the bot posts 10 prompts in a ranking channel with four high-temperature replies each. People react with a letter for the funniest one (or ❌ if all four are bad), and 24 hours later the bot tallies the votes into training pairs.</p>
-<h2>Bot &amp; Pi 4 Deployment</h2>
-<p>The bot itself is written in Rust. When someone pings it or replies to it, it grabs the reply chain and recent channel history, calls Ollama locally, resolves user mentions and server emoji, and posts the result. Everything is packaged as a NixOS module (<code>services.fizzbot</code>) running on a Raspberry Pi 4.</p>
+<p>I held out some conversations for eval. In the training set I upsampled pinned messages, real answers to questions, and old bot replies people liked, and threw out any targets that looked like pasted chat logs or just repeated the context.</p>
+<h2>Training</h2>
+<p>For <code>v3.0</code>, I fine-tuned a LoRA adapter on Qwen2.5-1.5B over about 59,000 messages from the server, then merged the weights and quantized the model to <code>Q4_K_M</code> for Ollama. Training ran in a Nix dev shell with checkpoint resuming, and it paused automatically whenever my laptop switched to battery.</p>
+<p>For <code>v3.1</code>, I added Direct Preference Optimization (DPO) on 524 ranked reply pairs collected from the server. Every day the bot posts 10 prompts in a ranking channel, each with four high-temperature replies. People react with a letter for the funniest one (or ❌ if all four are bad), and 24 hours later the bot tallies the votes into training pairs.</p>
+<h2>Running it on a Pi</h2>
+<p>The bot itself is written in Rust. When someone pings it or replies to it, it grabs the reply chain and some recent channel history and sends that to Ollama. Before posting, it resolves user mentions and server emoji. I packaged the whole thing as a NixOS module (<code>services.fizzbot</code>) that runs on the Pi.</p>
 <p><img src="media/discord-profile.png" alt="Fizzbot Discord profile"></p>
 <h2>Repositories</h2>
 <ul>

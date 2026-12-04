@@ -35,29 +35,30 @@
 <p><em>Top-level schematic of the first version of the board</em></p>
 <p><img src="media/schematic-toplevel.png" alt="Top-level schematic"></p>
 <h2>Overview</h2>
-<p>Josh Himmens and I are designing a 2D phased-array sonar that estimates both range and bearing from the arrival-time differences across a microphone grid. It's still in the schematic stage and hasn't been built or tested on hardware yet.</p>
-<p>Josh designed the receive chain and has led the redesign since. I owned the power architecture for rev 1 (converters and USB-C/battery input mux), started the transmit H-bridge driver, and merged our separate board and library repos into a single KiCad repo.</p>
+<p>Josh Himmens and I are designing a 2D phased-array sonar that estimates range and bearing from the arrival-time differences across a grid of microphones. We haven't built one yet, it's all still schematics.</p>
+<p>Josh designed the receive chain and has been leading the redesign since. My main job on rev 1 was power, and I also started the transmit driver and merged our KiCad repos.</p>
 <h2>Architecture</h2>
 <p>Rev 1 used 24 analog microphones split into three banks of eight, each with its own front-end amp, filter, and simultaneous-sampling 8-channel ADC. Between the ADCs, op-amps, mics, and transmitter, that rev needed a lot of rails, including +10 V and -10 V for the ADCs.</p>
-<p>Since then, Josh switched the receive side to digital microphones wired straight into an FPGA. That drops the ADCs, analog front ends, and most of the rails at the cost of a bit more noise, which is a much better trade for actually getting a board spun. The FPGA streams raw samples over USB to a laptop where beamforming runs in Python.</p>
-<p>The board lays out the mics in a 5x5 grid with the center spot open for a plug-in transducer connector so we can swap transmitters without respinning the PCB.</p>
+<p>Since then, Josh switched the receive side to digital microphones wired straight into an FPGA. That gets rid of the ADCs, the analog front ends, and most of the rails. We lose a bit on noise, but it's a lot fewer parts and we're much more likely to actually get a board made. The FPGA streams raw samples over USB to a laptop, where the beamforming runs in Python.</p>
+<p>The new layout keeps 24 mics in a 5x5 grid, with the center spot left open for a plug-in transducer connector so we can swap transmitters without respinning the PCB.</p>
 <h2>Power</h2>
-<p>The board runs from either USB-C or an XT60 battery/bench input. Plain 5 V / 900 mA USB-C isn't enough for full transmit power, so the XT60 handles higher-power runs. Both inputs OR together through ideal diodes for reverse-polarity protection and automatic switchover, with total USB-C input capacitance kept under the 10 µF USB inrush limit.</p>
-<p>For each converter, I worked through the datasheet design procedure and put the equations and component derivations directly on the schematic sheet so part choices are easy to audit. Rev 1 had:</p>
+<p>The board runs from either USB-C or an XT60 battery/bench input. Plain 5 V / 900 mA USB-C isn't enough for full transmit power, so the XT60 is there for higher-power runs. Both inputs OR together through ideal diodes, which gives reverse-polarity protection and automatic switchover. I also kept the total capacitance on the USB-C side under 10 µF to stay within the USB inrush limit.</p>
+<p>For each converter I worked through the datasheet design procedure and put the equations and component derivations right on the schematic sheet, which makes it easy to check where each value came from. Rev 1 had:</p>
 <ul>
 <li>A 12 V boost converter for the transmit stage</li>
 <li>A -12 V inverting converter followed by an LDO to -10 V for the ADCs</li>
 <li>A 2.75 V LDO for the analog mics</li>
 </ul>
-<p>After moving to digital mics, the negative rails and 2.75 V LDO came off the board. The 12 V boost and ideal-diode input mux stayed, joined by a 3.3 V rail Josh added for the digital side.</p>
 <p><em>12 V boost converter</em></p>
 <p><img src="media/12v-boost-schematic.png" alt="12 V boost converter schematic"></p>
-<p>For the rev 1 -12 V rail, I initially tried wiring a standard buck controller as an inverting buck-boost, but its datasheet equations assumed continuous conduction mode while our 30 mA load would run in DCM. I switched to a TPS63700 inverting converter with an explicit DCM/CCM procedure and redid the design from scratch.</p>
+<p>For the rev 1 -12 V rail, I first tried wiring a standard buck controller as an inverting buck-boost, but its datasheet equations assumed continuous conduction mode and our 30 mA load would run in DCM. I switched to a TPS63700 inverting converter, which has an explicit DCM/CCM procedure, and redid the design from scratch.</p>
 <p><em>-12 V inverting converter</em></p>
 <p><img src="media/inverting-converter-schematic.png" alt="-12 V inverting converter schematic"></p>
-<h2>Transmit &amp; Tooling</h2>
-<p>I started the transmit stage as a 12 V H-bridge driver so the transducer sees a 24 V peak-to-peak swing. Josh finished wiring it up and added the transducer connector.</p>
-<p>We also started with separate repos for the main board, a single-channel dev board, and the shared KiCad library. I merged them into one repo with a setup script that registers the project libraries in KiCad so either of us can clone and open schematics without broken symbols or footprints.</p>
+<p>After the move to digital mics, the negative rails and the 2.75 V LDO came off the board. The 12 V boost and the ideal-diode input mux stayed, and Josh added a 3.3 V rail for the digital side.</p>
+<h2>Transmit</h2>
+<p>I started the transmit stage as a 12 V H-bridge driver, which gives the transducer a 24 V peak-to-peak swing. Josh finished wiring it up and added the transducer connector.</p>
+<h2>KiCad setup</h2>
+<p>We started out with separate repos for the main board, a single-channel dev board, and the shared KiCad library. I merged them into one repo with a setup script that registers the project libraries in KiCad. Now either of us can clone it and open the schematics without broken symbols or footprints.</p>
 <h2>Repositories</h2>
 <ul>
 <li>Hardware:
