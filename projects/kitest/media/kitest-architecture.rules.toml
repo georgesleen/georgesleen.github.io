@@ -1,0 +1,26 @@
+[grid]
+rows = 3
+cols = 3
+col_px = 500
+row_px = 135
+
+[directions]
+free = "free"
+sig = "right"
+ana = "down"
+default = "free"
+
+[pins]
+kicad = [0, 0]
+config = [1, 0]
+pytest = [2, 0]
+core = [1, 1]
+report = [1, 2]
+spice = [2, 1]
+
+[routes]
+"kicad -> core" = {exit = "right", enter = "left", offset = -36}
+"config -> core" = {exit = "right", enter = "left"}
+"pytest -> core" = {exit = "right", enter = "left", offset = 36}
+"core -> report" = {exit = "right", enter = "left"}
+"core <-> spice" = {exit = "bottom", enter = "top"}

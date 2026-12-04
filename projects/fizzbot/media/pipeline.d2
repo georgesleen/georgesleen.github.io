@@ -1,0 +1,51 @@
+# Fizzbot v3 training and deployment pipeline.
+# Build with:
+#   d2-gridlayout layout pipeline.d2 --rules pipeline.rules.toml
+#   d2 pipeline.d2 pipeline.svg
+#   d2-gridlayout route pipeline.svg --rules pipeline.rules.toml
+
+vars: {
+  d2-config: {layout-engine: tala}
+}
+
+classes: {
+  neutral: {label.near: center-center; width: 190; height: 76; style: {fill: "#ffffff"; stroke: "#555555"; stroke-width: 2; border-radius: 8; font-size: 17; font-color: "#111"}}
+  sense:   {label.near: center-center; width: 200; height: 76; style: {fill: "#d7efd4"; stroke: "#2e7d32"; stroke-width: 2; border-radius: 8; font-size: 17; font-color: "#111"}}
+  control: {label.near: center-center; width: 220; height: 76; style: {fill: "#d6e4fa"; stroke: "#2c5aa0"; stroke-width: 2; border-radius: 8; font-size: 17; font-color: "#111"}}
+  verify:  {label.near: center-center; width: 230; height: 76; style: {fill: "#fdf6dc"; stroke: "#b8860b"; stroke-width: 2; border-radius: 8; font-size: 17; font-color: "#111"}}
+
+  free: {}
+  sig:  {style: {stroke: "#2c5aa0"; stroke-width: 2; font-size: 14; font-color: "#1f3f73"}}
+  dash: {style: {stroke: "#b8860b"; stroke-width: 2; stroke-dash: 4; font-size: 14; font-color: "#7a5a05"}}
+}
+
+history: "Discord History\n(~59k messages)" {class: neutral}
+dataset: "Scrub & Split\n(Dataset Builder)" {class: sense}
+sft: "LoRA SFT\n(Qwen2.5-1.5B)" {class: control}
+dpo: "DPO & Quantize\n(GGUF Q4_K_M)" {class: control}
+pi: "Raspberry Pi 4\n(Rust Bot + Ollama)" {class: sense}
+votes: "Daily Discord Votes\n(524 ranked pairs)" {class: verify}
+
+history -> dataset: "Discrub" {class: sig}
+dataset -> sft: "train / holdout" {class: sig}
+sft -> dpo: "merged SFT" {class: sig}
+dpo -> pi: "nix copy" {class: sig}
+pi -> votes: "4 candidates / prompt" {class: [free; dash]}
+votes -> dpo: "preference pairs" {class: [free; dash]}
+
+# --- d2-gridlayout positions (generated, edits here are overwritten) ---
+# grid 2x5, pitch 350x145 px
+vars: {d2-config: {layout-engine: tala}}
+history.top: 34
+history.left: 80
+dataset.top: 34
+dataset.left: 425
+sft.top: 34
+sft.left: 765
+dpo.top: 34
+dpo.left: 1115
+pi.top: 34
+pi.left: 1475
+votes.top: 180
+votes.left: 1110
+# --- end d2-gridlayout ---

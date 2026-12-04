@@ -23,20 +23,20 @@
   <nav>
     <a href="/">Home</a> |
 <a href="/projects/">Projects</a> |
-<a href="/blog/">Blog</a> |
-<a href="/courses/">Courses</a> |
 <a href="/resume.pdf">Resume</a> |
+<a href="/experience/">Experience</a> |
 <a href="https://github.com/georgesleen/">GitHub</a> |
-<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a>
+<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a> |
+<a href="/blog/">Blog</a>
 
   </nav>
   <main>
     <h1>Continuous Servo Control PCB</h1>
 <p>An ENPH 259 follow-on: close a motor control loop without a microcontroller in the middle. The board measures shaft motion digitally, converts the count back into a voltage, and closes the loop with an analog PI controller and a MOSFET H-bridge driver.</p>
-<p>The sensor is a slotted disk on the shaft. Pulses feed a counter that's latched right before a periodic reset, giving a sampled measure of rotational speed. An R-2R ladder converts the latched binary value to a voltage; that voltage is compared to a reference, and the error goes through the PI stage before driving the motor. Digital counting, analog control, one board. The system needs external <code>+5 V</code>, ground, <code>-5 V</code>, and a <code>5 Hz</code> clock, since the clock sets the counting window.</p>
+<p>The sensor is a slotted disk on the shaft. Pulses feed a counter that's latched right before a periodic reset, giving a sampled measure of rotational speed. An R-2R ladder turns the latched binary value into a voltage, which gets compared to a reference and fed through an analog PI stage to drive the motor. The board needs external <code>+5 V</code>, ground, <code>-5 V</code>, and a <code>5 Hz</code> clock for the counting window.</p>
 <p><img src="media/final-product.jpg" alt="Assembled board and servo"></p>
 <p><img src="media/servo-lab-setup.png" alt="Lab setup"></p>
-<p>I built and powered up the board, but I didn't save a step response or any other closed-loop measurement, so I can't put a real accuracy number on it. What I have is a board whose stages all produce the expected signals on the bench.</p>
+<p>I built and tested the board on the bench and verified each stage produces the expected signals, though I didn't save a closed-loop step response.</p>
 <p><em>Board render:</em></p>
 <p><img src="media/enph259-servo-front.png" alt="Board render"></p>
 <p><em>Schematic (page 1):</em></p>

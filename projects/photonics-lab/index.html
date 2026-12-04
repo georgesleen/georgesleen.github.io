@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>On-Chip Laser Frequency-Noise Analyzer - George Sleen</title>
+  
+  <meta name="description" content="Bringing up and benchmarking a silicon-on-insulator photonic frequency discriminator against a commercial laser noise analyzer (submitted to CLEO 2027)." />
+  <link rel="canonical" href="https://georgesleen.github.io/projects/photonics-lab/" />
+  <meta property="og:title" content="On-Chip Laser Frequency-Noise Analyzer" />
+  <meta property="og:description" content="Bringing up and benchmarking a silicon-on-insulator photonic frequency discriminator against a commercial laser noise analyzer (submitted to CLEO 2027)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://georgesleen.github.io/projects/photonics-lab/" />
+  
+  <meta property="og:image" content="https://georgesleen.github.io/projects/photonics-lab/media/chip-and-mount-pcb.jpg" />
+  
+  <link rel="icon" href="/images/favicon.ico" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a> |
+<a href="/projects/">Projects</a> |
+<a href="/resume.pdf">Resume</a> |
+<a href="/experience/">Experience</a> |
+<a href="https://github.com/georgesleen/">GitHub</a> |
+<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a> |
+<a href="/blog/">Blog</a>
+
+  </nav>
+  <main>
+    <h1>On-Chip Laser Frequency-Noise Analyzer</h1>
+<p><em>The silicon photonic chip with its bonded fiber array (left) and the mount PCB on the bench (right)</em></p>
+<p><img src="media/chip-and-mount-pcb.jpg" alt="Chip and mount PCB"></p>
+<h2>Overview</h2>
+<p>Ideal lasers emit a single frequency, whereas real lasers have frequency noise that broadens the spectrum around the carrier frequency. That noise is a problem for applications that rely on optical phase, like coherent communications (where data is encoded in phase) and coherent LiDAR (which compares returning light against the laser itself to measure distance).</p>
+<p><img src="media/laser-linewidth-concept.png" alt="Ideal laser Dirac delta vs. real laser frequency-noise skirt"></p>
+<p>Measuring this normally takes a big benchtop analyzer or kilometres of fiber. A frequency discriminator only needs a short delay, so the whole thing fits on a silicon chip that could sit right next to the laser in a module or be used for testing on the wafer.</p>
+<p>I did this work in UBC's Silicon Photonics Lab (SiEPIC), where I brought up the chip and benchmarked it against a commercial OEwaves OE4000. I'm first author on the CLEO 2027 submission. Pegah Tekieh designed the chip, AMF fabricated it, Jamal Mohammad Khani packaged it, and Ella Yan designed the mount and TIA PCBs.</p>
+<p><img src="media/oe4000-vs-chip.jpg" alt="Size comparison: OEwaves OE4000 benchtop analyzer vs. our SOI frequency discriminator chip"></p>
+<h2>How It Works</h2>
+<p><img src="media/discriminator-architecture.svg" alt="How the on-chip laser frequency discriminator works"></p>
+<p>The chip is an unbalanced Mach-Zehnder interferometer. One arm has a 2.2 ns spiral delay and the short arm has a PIN attenuator to match the loss. The laser is split between the arms and recombined onto two germanium photodiodes, so a change in frequency shifts power from one photodiode to the other. Intensity noise appears equally on both and cancels in the difference. A heater on the delay arm keeps the interferometer at quadrature, and an OPA858 TIA turns the difference current into a voltage for the scope.</p>
+<p><em>Full bench measurement setup</em></p>
+<p><img src="media/fig1a_bench.svg" alt="Measurement setup"></p>
+<h2>Bench Automation</h2>
+<p>Manual sweeps were too slow. The chip drifted thermally faster than I could step the instruments, so no fringe was visible. I wrote Python scripts to control the laser, TEC controller, source meters, and power meters over GPIB. Each run starts with a fast sweep to calibrate the fringe before the chip drifts, then a slow heater loop holds quadrature during noise capture.</p>
+<p><em>Both photodiodes moving in opposite directions during a sweep</em></p>
+<p><img src="media/balanced-fringes.png" alt="Balanced fringes"></p>
+<h2>Benchmark Results</h2>
+<p>We split the same laser 50/50 between the chip and the OE4000 so we could compare them directly. We tested a free-running DFB laser (10 Hz to 30 MHz), a narrow-linewidth tunable laser, and a DFB tuned by a silicon reflection-control circuit (RCC).</p>
+<p><img src="media/freq-noise-benchmark.png" alt="Frequency noise benchmark"></p>
+<p><img src="media/rcc-tuning-noise.png" alt="RCC laser tuning noise"></p>
+<h2>VOA Simulation</h2>
+<p>Before the bench work I ported the lab's Lumerical sim of the PIN attenuator to open-source Python (DEVSIM and femwell) so anyone in the group can run it without a license.</p>
+<p><img src="media/carrier_maps.png" alt="Carrier density maps"></p>
+<h2>Repository</h2>
+<ul>
+<li>VOA simulation: <a href="https://github.com/georgesleen/frequency-discriminator-voa-simulation">github.com/georgesleen/frequency-discriminator-voa-simulation</a></li>
+</ul>
+
+  </main>
+</body>
+</html>

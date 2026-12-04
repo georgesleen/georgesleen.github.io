@@ -21,852 +21,521 @@
   <nav>
     <a href="/">Home</a> |
 <a href="/projects/">Projects</a> |
-<a href="/blog/">Blog</a> |
-<a href="/courses/">Courses</a> |
 <a href="/resume.pdf">Resume</a> |
+<a href="/experience/">Experience</a> |
 <a href="https://github.com/georgesleen/">GitHub</a> |
-<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a>
+<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a> |
+<a href="/blog/">Blog</a>
 
   </nav>
   <main>
     
 <h1>Projects</h1>
+<p class="projects-lead">
+  Selected hardware, firmware, photonics, and verification projects, followed by earlier work.
+</p>
 
 <div class="filters" aria-label="Project filters">
   <button class="filter-button is-active" data-filter="all" type="button">All</button>
   <button class="filter-button" data-filter="pcbs" type="button">PCBs</button>
-  <button class="filter-button" data-filter="controls" type="button">Controls</button>
   <button class="filter-button" data-filter="embedded" type="button">Embedded</button>
-  <button class="filter-button" data-filter="ml" type="button">ML</button>
-  <button class="filter-button" data-filter="power" type="button">Power</button>
-  <button class="filter-button" data-filter="computer-architecture" type="button">Computer Architecture</button>
-  <button class="filter-button" data-filter="robotics" type="button">Robotics</button>
+  <button class="filter-button" data-filter="verification" type="button">Verification &amp; HIL</button>
+  <button class="filter-button" data-filter="photonics" type="button">Photonics</button>
+  <button class="filter-button" data-filter="controls" type="button">Controls</button>
   <button class="filter-button" data-filter="simulation" type="button">Simulation</button>
+  <button class="filter-button" data-filter="power" type="button">Power</button>
   <button class="filter-button filter-more" data-filter="more" type="button" aria-expanded="false">More ▾</button>
   <div class="filters-more" hidden>
+    <button class="filter-button" data-filter="robotics" type="button">Robotics</button>
+    <button class="filter-button" data-filter="ml" type="button">ML</button>
+    <button class="filter-button" data-filter="computer-architecture" type="button">Computer Architecture</button>
     <button class="filter-button" data-filter="mechanical" type="button">Mechanical</button>
   </div>
 </div>
 
 
-
-  
-
-  
-
-  
+<section class="project-section" data-section="featured">
+  <h2 class="status-header">Selected Work</h2>
+  <div class="featured-grid">
     
-      <h2 class="status-header">Featured</h2>
-      <div class="projects-grid">
       
     
+      
     
-    <div class="project-card" data-tags="embedded,firmware,pcbs,controls,sensing,electrical,simulation">
-      <a href="/projects/plrs-imu/" class="project-link">
-        <div class="project-info">
-          <h3>Polaris&#39; IMU</h3>
-          
-            <small class="project-date">August 2026</small>
-          
-          
-            <p>UBC Sailbot&#39;s IMU solution.  Sensor fusion on a 9-axis MEMS IMU and dual antenna GNSS kit.</p>
-          
-        </div>
-        
-          <img
-            src="/projects/plrs-imu/media/polaris-imu-pcb-orthographic.png"
-            alt="Polaris&#39; IMU thumbnail"
-            class="project-thumb"
-          />
-        
-      </a>
-    </div>
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
+      
     
+      
     
-    <div class="project-card" data-tags="robotics,embedded,firmware,pcbs,controls,sensing,electrical,mechanical">
-      <a href="/projects/autonomous-pet-retrieval-robot/" class="project-link">
-        <div class="project-info">
-          <h3>Autonomous Pet Retrieval Robot</h3>
-          
-            <small class="project-date">August 2025</small>
-          
-          
-            <p>Autonomous robot built for UBC Engineering Physics&#39; 2025 Pet Rescue competition.</p>
-          
-        </div>
+      
+    
+      
+    
+      
+    
+      
         
-          <img
-            src="/projects/autonomous-pet-retrieval-robot/media/web/thumbnail.png"
-            alt="Autonomous Pet Retrieval Robot thumbnail"
-            class="project-thumb"
-          />
+        <a href="/projects/autonomous-pet-retrieval-robot/" class="featured-card filterable-item" data-tags="robotics,embedded,firmware,pcbs,controls,sensing,electrical,mechanical">
+          
+            <div class="featured-thumb-wrap">
+              <img
+                src="/projects/autonomous-pet-retrieval-robot/media/web/thumbnail.png"
+                alt="Autonomous Pet Retrieval Robot"
+                class="featured-thumb"
+              />
+            </div>
+          
+          <div class="featured-body">
+            <h3>Autonomous Pet Retrieval Robot</h3>
+            
+              <small class="project-date">August 2025</small>
+            
+            
+              <p>Autonomous robot built for UBC Engineering Physics&#39; 2025 Pet Rescue competition.</p>
+            
+          </div>
+        </a>
+      
+    
+      
+    
+      
+    
+      
+    
+      
+    
+      
         
-      </a>
-    </div>
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-
+        <a href="/projects/photonics-lab/" class="featured-card filterable-item" data-tags="photonics,electrical,simulation,sensing,controls">
+          
+            <div class="featured-thumb-wrap">
+              <img
+                src="/projects/photonics-lab/media/chip-and-mount-pcb.jpg"
+                alt="On-Chip Laser Frequency-Noise Analyzer"
+                class="featured-thumb"
+              />
+            </div>
+          
+          <div class="featured-body">
+            <h3>On-Chip Laser Frequency-Noise Analyzer</h3>
+            
+              <small class="project-date">November 2026</small>
+            
+            
+              <p>Bringing up and benchmarking a silicon-on-insulator photonic frequency discriminator against a commercial laser noise analyzer (submitted to CLEO 2027).</p>
+            
+          </div>
+        </a>
+      
+    
+      
+        
+        <a href="/projects/pcb-debug-interface/" class="featured-card filterable-item" data-tags="pcbs,electrical,embedded,simulation,verification">
+          
+            <div class="featured-thumb-wrap">
+              <img
+                src="/projects/pcb-debug-interface/media/debug-interface-architecture.svg"
+                alt="PCB Debug Interface"
+                class="featured-thumb"
+              />
+            </div>
+          
+          <div class="featured-body">
+            <h3>PCB Debug Interface</h3>
+            
+              <small class="project-date">November 2026</small>
+            
+            
+              <p>A removable debug interface and reusable HIL test PCB for scripted and AI-assisted hardware debugging.</p>
+            
+          </div>
+        </a>
+      
+    
+      
+        
+        <a href="/projects/plrs-imu/" class="featured-card filterable-item" data-tags="embedded,firmware,pcbs,controls,sensing,electrical,simulation">
+          
+            <div class="featured-thumb-wrap">
+              <img
+                src="/projects/plrs-imu/media/polaris-imu-pcb-orthographic.png"
+                alt="Polaris&#39; IMU"
+                class="featured-thumb"
+              />
+            </div>
+          
+          <div class="featured-body">
+            <h3>Polaris&#39; IMU</h3>
+            
+              <small class="project-date">August 2026</small>
+            
+            
+              <p>UBC Sailbot&#39;s IMU solution.  Sensor fusion on a 9-axis MEMS IMU and dual antenna GNSS kit.</p>
+            
+          </div>
+        </a>
+      
+    
+      
+        
+        <a href="/projects/kitest/" class="featured-card filterable-item" data-tags="electrical,pcbs,simulation,verification">
+          
+            <div class="featured-thumb-wrap">
+              <img
+                src="/projects/kitest/media/kitest-architecture.svg"
+                alt="KiTest"
+                class="featured-thumb"
+              />
+            </div>
+          
+          <div class="featured-body">
+            <h3>KiTest</h3>
+            
+              <small class="project-date">June 2026</small>
+            
+            
+              <p>Simulation-based test framework for KiCad in Rust and Python. Simulate your real schematic while prototyping.</p>
+            
+          </div>
+        </a>
+      
+    
+      
+    
+      
+    
+      
+    
   </div>
+</section>
 
 
-
-
-
-  
-  
+<section class="project-section" data-section="more">
+  <h2 class="status-header">More Projects</h2>
+  <div class="projects-grid">
     
+      
     
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
+      
     
       
         
-          <h2 class="status-header">Complete</h2>
-        
-        <div class="projects-grid">
-        
+        <div class="project-card filterable-item" data-tags="ml,embedded">
+          <a href="/projects/fizzbot/" class="project-link">
+            <div class="project-info">
+              <h3>Fizzbot</h3>
+              
+                <small class="project-date">November 2026</small>
+              
+              
+                <p>Fine-tuned Qwen2.5-1.5B (LoRA SFT + DPO) trained on our UBC Engineering Physics Discord server, running via Ollama on a Raspberry Pi 4.</p>
+              
+            </div>
+            
+              <img
+                src="/projects/fizzbot/media/thumbnail.png"
+                alt="Fizzbot thumbnail"
+                class="project-thumb"
+              />
+            
+          </a>
+        </div>
       
-
-      
-      <div class="project-card" data-tags="electrical,pcbs,embedded">
-        <a href="/projects/sailbot-hackathon/" class="project-link">
-          <div class="project-info">
-            <h3>Sailbot Hackathon</h3>
-            
-              <small class="project-date">March 2026</small>
-            
-            
-              <p>The SuperVisor: smart glasses that turn what a camera sees into haptic feedback, with a custom neural network chip.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/sailbot-hackathon/media/supervisor-render.png"
-              alt="Sailbot Hackathon thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
     
       
-
-      
-      <div class="project-card" data-tags="ml">
-        <a href="/projects/fizzbot/" class="project-link">
-          <div class="project-info">
-            <h3>Fizzbot</h3>
-            
-              <small class="project-date">January 2026</small>
-            
-            
-              <p>Fine-tuning a chat model on my cohort&#39;s Discord server and wiring it up as a bot.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/fizzbot/media/thumbnail.png"
-              alt="Fizzbot thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
     
       
-
-      
-      <div class="project-card" data-tags="robotics,ml,simulation,sensing,mechanical">
-        <a href="/projects/enph353/" class="project-link">
-          <div class="project-info">
-            <h3>ML Based Robot Detective</h3>
-            
-              <small class="project-date">December 2025</small>
-            
-            
-              <p>Our ENPH 353 competition robot: imitation learning for driving, YOLO for reading the clue boards.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/enph353/media/map.png"
-              alt="ML Based Robot Detective thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-  
-    
     
       
-
-      
-      <div class="project-card" data-tags="embedded,firmware,pcbs,sensing,electrical,mechanical">
-        <a href="/projects/microcouple/" class="project-link">
-          <div class="project-info">
-            <h3>Microcouple</h3>
-            
-              <small class="project-date">January 2025</small>
-            
-            
-              <p>A pair of small RP2040 IR boards with an LED matrix, touch pads, USB-C, and LiPo charging.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/microcouple/media/microcouple-image.jpg"
-              alt="Microcouple thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
     
       
-
-      
-      <div class="project-card" data-tags="pcbs,controls,electrical,sensing,mechanical">
-        <a href="/projects/microcontrollerless-servo/" class="project-link">
-          <div class="project-info">
-            <h3>Continuous Servo Control PCB</h3>
-            
-              <small class="project-date">November 2024</small>
-            
-            
-              <p>Control circuit for a servo with speed feedback and PI control.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/microcontrollerless-servo/media/enph259-servo-front.png"
-              alt="Continuous Servo Control PCB thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-      
-
-      
-      <div class="project-card" data-tags="computer architecture,simulation,pcbs,electrical,mechanical">
-        <a href="/projects/8-bit-computer/" class="project-link">
-          <div class="project-info">
-            <h3>8-Bit Computer</h3>
-            
-              <small class="project-date">August 2024</small>
-            
-            
-              <p>An 8-bit computer made of 7400-series logic, running programs in simulation.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/8-bit-computer/images/thumbnail.png"
-              alt="8-Bit Computer thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-      
-
-      
-      <div class="project-card" data-tags="embedded,sensing,mechanical,electrical">
-        <a href="/projects/wifi-dorm-lights/" class="project-link">
-          <div class="project-info">
-            <h3>Wi-Fi Controlled Lights</h3>
-            
-              <small class="project-date">October 2023</small>
-            
-            
-              <p>Non-destructive Wi-Fi-controlled dorm room light switch using ESP8266 and custom mount.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/wifi-dorm-lights/media/thumbnail.jpg"
-              alt="Wi-Fi Controlled Lights thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-  
-  
-    </div>
-  
-
-  
-  
-    
     
       
         
-          <h2 class="status-header">Active</h2>
-        
-        <div class="projects-grid">
-        
+        <div class="project-card filterable-item" data-tags="pcbs,electrical,power,simulation">
+          <a href="/projects/phased-array-sonar/" class="project-link">
+            <div class="project-info">
+              <h3>Phased Array Sonar</h3>
+              
+                <small class="project-date">April 2026</small>
+              
+              
+                <p>A microphone array sonar that Josh Himmens and I are designing.</p>
+              
+            </div>
+            
+              <img
+                src="/projects/phased-array-sonar/media/schematic-toplevel.png"
+                alt="Phased Array Sonar thumbnail"
+                class="project-thumb"
+              />
+            
+          </a>
+        </div>
       
-
-      
-      <div class="project-card" data-tags="linux,nix,infrastructure">
-        <a href="/projects/nixos-config/" class="project-link">
-          <div class="project-info">
-            <h3>NixOS Config</h3>
-            
-              <small class="project-date">August 2026</small>
-            
-            
-              <p>The Nix flake that sets up my laptop, server, Raspberry Pi, and two OpenWrt devices.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/nixos-config/media/nixos-logo.svg"
-              alt="NixOS Config thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-      
-
-      
-      <div class="project-card" data-tags="pcbs,electrical,power,simulation">
-        <a href="/projects/phased-array-sonar/" class="project-link">
-          <div class="project-info">
-            <h3>Phased Array Sonar</h3>
-            
-              <small class="project-date">April 2026</small>
-            
-            
-              <p>A microphone array sonar that Josh Himmens and I are designing.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/phased-array-sonar/media/schematic-toplevel.png"
-              alt="Phased Array Sonar thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-      
-
-      
-      <div class="project-card" data-tags="power,electrical,firmware,embedded">
-        <a href="/projects/open-esc/" class="project-link">
-          <div class="project-info">
-            <h3>Open ESC</h3>
-            
-              <small class="project-date">September 2025</small>
-            
-            
-              <p>A three-phase brushless motor driver on a breadboard, with firmware in Rust for the RP2040.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/open-esc/media/thumbnail.png"
-              alt="Open ESC thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-  
-    </div>
-  
-
-  
-  
-    
-    
-  
-    
     
       
         
-          <h2 class="status-header">Design Teams</h2>
-        
-        <div class="projects-grid">
-        
+        <div class="project-card filterable-item" data-tags="electrical,pcbs,embedded,computer architecture,ml">
+          <a href="/projects/sailbot-hackathon/" class="project-link">
+            <div class="project-info">
+              <h3>The SuperVisor</h3>
+              
+                <small class="project-date">March 2026</small>
+              
+              
+                <p>Hackathon prototype for haptic navigation glasses, with an early Sky130 RTL-to-GDSII flow.</p>
+              
+            </div>
+            
+              <img
+                src="/projects/sailbot-hackathon/media/supervisor-render.png"
+                alt="The SuperVisor thumbnail"
+                class="project-thumb"
+              />
+            
+          </a>
+        </div>
       
-
-      
-      <div class="project-card" data-tags="embedded,firmware,electrical">
-        <a href="/projects/ubc-sailbot/" class="project-link">
-          <div class="project-info">
-            <h3>UBC Sailbot</h3>
-            
-              <small class="project-date">August 2026</small>
-            
-            
-              <p>Firmware for the microcontrollers on UBC Sailbot&#39;s autonomous sailboat, Polaris.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/ubc-sailbot/media/polaris-in-water.jpg"
-              alt="UBC Sailbot thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-      
-
-      
-      <div class="project-card" data-tags="mechanical,simulation">
-        <a href="/projects/subc-propeller-design/" class="project-link">
-          <div class="project-info">
-            <h3>SUBC</h3>
-            
-              <small class="project-date">May 2024</small>
-            
-            
-              <p>Drivetrain and propeller work on UBC&#39;s human-powered submarine, then leading the team.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/subc-propeller-design/media/subc-title.webp"
-              alt="SUBC thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-  
-    </div>
-  
-
-  
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
     
       
         
-          <h2 class="status-header">Legacy</h2>
+        <div class="project-card filterable-item" data-tags="robotics,ml,simulation,sensing,mechanical">
+          <a href="/projects/enph353/" class="project-link">
+            <div class="project-info">
+              <h3>ML Based Robot Detective</h3>
+              
+                <small class="project-date">December 2025</small>
+              
+              
+                <p>Our ENPH 353 competition robot: imitation learning for driving, YOLO for reading the clue boards.</p>
+              
+            </div>
+            
+              <img
+                src="/projects/enph353/media/map.png"
+                alt="ML Based Robot Detective thumbnail"
+                class="project-thumb"
+              />
+            
+          </a>
+        </div>
+      
+    
+      
         
-        <div class="projects-grid">
+        <div class="project-card filterable-item" data-tags="power,electrical,firmware,embedded">
+          <a href="/projects/open-esc/" class="project-link">
+            <div class="project-info">
+              <h3>Breadboard ESC</h3>
+              
+                <small class="project-date">September 2025</small>
+              
+              
+                <p>A three-phase brushless motor driver on a breadboard, with firmware in Rust for the RP2040.</p>
+              
+            </div>
+            
+              <img
+                src="/projects/open-esc/media/thumbnail.png"
+                alt="Breadboard ESC thumbnail"
+                class="project-thumb"
+              />
+            
+          </a>
+        </div>
+      
+    
+      
+    
+      
+    
+      
+    
+      
         
+        <div class="project-card filterable-item" data-tags="computer architecture,simulation,pcbs,electrical,mechanical">
+          <a href="/projects/8-bit-computer/" class="project-link">
+            <div class="project-info">
+              <h3>8-Bit Computer</h3>
+              
+                <small class="project-date">August 2024</small>
+              
+              
+                <p>An 8-bit computer made of 7400-series logic, running programs in simulation.</p>
+              
+            </div>
+            
+              <img
+                src="/projects/8-bit-computer/images/thumbnail.png"
+                alt="8-Bit Computer thumbnail"
+                class="project-thumb"
+              />
+            
+          </a>
+        </div>
       
-
-      
-      <div class="project-card" data-tags="">
-        <a href="/projects/mini-metal-foundry/" class="project-link">
-          <div class="project-info">
-            <h3>Mini Metal Foundry</h3>
-            
-              <small class="project-date">August 2016</small>
-            
-            
-              <p>Backyard foundry to melt down aluminum cans.</p>
-            
-          </div>
-          
-            <img
-              src="/projects/mini-metal-foundry/media/thumbnail.jpg"
-              alt="Mini Metal Foundry thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
-    
-  
-    
     
       
-
+    
       
-      <div class="project-card" data-tags="">
-        <a href="/projects/cloud-chamber/" class="project-link">
-          <div class="project-info">
-            <h3>Cloud Chamber</h3>
+    
+      
+    
+      
+    
+  </div>
+</section>
+
+
+<section class="project-section" data-section="archive">
+  <h2 class="status-header">Earlier &amp; Smaller Projects</h2>
+  <ul class="archive-list">
+    
+      
+    
+      
+    
+      
+    
+      
+        
+        <li class="archive-item filterable-item" data-tags="linux,nix,infrastructure">
+          <a href="/projects/nixos-config/" class="archive-link">
+            <span class="archive-title">NixOS Config</span>
             
-              <small class="project-date">November 2015</small>
+              <span class="archive-desc">The Nix flake that sets up my laptop, server, Raspberry Pi, and two OpenWrt devices.</span>
             
             
-              <p>Visualizing ionizing radiation at home.</p>
+              <span class="archive-date">2026</span>
             
-          </div>
-          
-            <img
-              src="/projects/cloud-chamber/media/thumbnail.jpg"
-              alt="Cloud Chamber thumbnail"
-              class="project-thumb"
-            />
-          
-        </a>
-      </div>
-
+          </a>
+        </li>
+      
     
-  
-  
-    </div>
-  
-
-  
-  
+      
+        
+        <li class="archive-item filterable-item" data-tags="embedded,firmware,electrical">
+          <a href="/projects/ubc-sailbot/" class="archive-link">
+            <span class="archive-title">UBC Sailbot</span>
+            
+              <span class="archive-desc">Firmware for the microcontrollers on UBC Sailbot&#39;s autonomous sailboat, Polaris.</span>
+            
+            
+              <span class="archive-date">2026</span>
+            
+          </a>
+        </li>
+      
     
+      
     
-  
+      
     
+      
     
-  
+      
     
+      
     
-  
+      
     
+      
     
-  
+      
+        
+        <li class="archive-item filterable-item" data-tags="embedded,firmware,pcbs,sensing,electrical,mechanical">
+          <a href="/projects/microcouple/" class="archive-link">
+            <span class="archive-title">Microcouple</span>
+            
+              <span class="archive-desc">A pair of small RP2040 IR boards with an LED matrix, touch pads, USB-C, and LiPo charging.</span>
+            
+            
+              <span class="archive-date">2025</span>
+            
+          </a>
+        </li>
+      
     
+      
+        
+        <li class="archive-item filterable-item" data-tags="pcbs,controls,electrical,sensing,mechanical">
+          <a href="/projects/microcontrollerless-servo/" class="archive-link">
+            <span class="archive-title">Continuous Servo Control PCB</span>
+            
+              <span class="archive-desc">Control circuit for a servo with speed feedback and PI control.</span>
+            
+            
+              <span class="archive-date">2024</span>
+            
+          </a>
+        </li>
+      
     
-  
+      
     
+      
+        
+        <li class="archive-item filterable-item" data-tags="mechanical,simulation">
+          <a href="/projects/subc-propeller-design/" class="archive-link">
+            <span class="archive-title">SUBC</span>
+            
+              <span class="archive-desc">Drivetrain and propeller work on UBC&#39;s human-powered submarine, then leading the team.</span>
+            
+            
+              <span class="archive-date">2024</span>
+            
+          </a>
+        </li>
+      
     
-  
+      
+        
+        <li class="archive-item filterable-item" data-tags="embedded,sensing,mechanical,electrical">
+          <a href="/projects/wifi-dorm-lights/" class="archive-link">
+            <span class="archive-title">Wi-Fi Controlled Lights</span>
+            
+              <span class="archive-desc">Non-destructive Wi-Fi-controlled dorm room light switch using ESP8266 and custom mount.</span>
+            
+            
+              <span class="archive-date">2023</span>
+            
+          </a>
+        </li>
+      
     
+      
+        
+        <li class="archive-item filterable-item" data-tags="">
+          <a href="/projects/mini-metal-foundry/" class="archive-link">
+            <span class="archive-title">Mini Metal Foundry</span>
+            
+              <span class="archive-desc">Backyard foundry to melt down aluminum cans.</span>
+            
+            
+              <span class="archive-date">2016</span>
+            
+          </a>
+        </li>
+      
     
-  
+      
+        
+        <li class="archive-item filterable-item" data-tags="">
+          <a href="/projects/cloud-chamber/" class="archive-link">
+            <span class="archive-title">Cloud Chamber</span>
+            
+              <span class="archive-desc">Visualizing ionizing radiation at home.</span>
+            
+            
+              <span class="archive-date">2015</span>
+            
+          </a>
+        </li>
+      
     
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-    
-    
-  
-  
-
-
-
-<style>
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1rem 0 1.5rem;
-  justify-content: flex-start;
-  position: relative;
-}
-.filter-button {
-  border: 1px solid #bbb;
-  background: #f7f7f7;
-  color: #222;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-.filter-button.is-active {
-  background: #222;
-  color: #fff;
-  border-color: #222;
-}
-.filters-more {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  padding: 0.6rem;
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.1);
-  z-index: 10;
-}
-.filters-more[hidden] {
-  display: none;
-}
-.filter-more {
-  border-style: dashed;
-}
-.projects-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-.project-card {
-  border: 1px solid #ccc;
-  padding: 1rem;
-  border-radius: 6px;
-  text-align: left;
-  min-height: 140px;
-}
-.project-link {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  color: inherit;
-  gap: 1rem;
-}
-.project-info {
-  flex: 1;
-}
-.project-thumb {
-  width: 120px; /* fixed width to keep it small */
-  height: auto;
-  border-radius: 4px;
-  object-fit: cover;
-}
-.project-date {
-  display: block;
-  margin-bottom: 0.5rem;
-  color: #666;
-  font-size: 0.9rem;
-}
-.status-header {
-  margin-top: 2rem;
-  font-size: 1.5rem;
-  border-bottom: 2px solid #ccc;
-  padding-bottom: 0.3rem;
-}
-</style>
+  </ul>
+</section>
 
 <script>
 (() => {
@@ -874,6 +543,8 @@
     pcbs: ["pcbs", "pcb design", "pcb", "kicad"],
     controls: ["controls", "control systems"],
     embedded: ["embedded", "embedded systems", "firmware", "rp2040", "iot", "sensing", "sensors", "sensor", "imu", "lidar", "ir communication", "capacitive touch"],
+    verification: ["verification", "hil", "testing", "ci"],
+    photonics: ["photonics", "optics"],
     mechanical: ["mechanical", "3d printing", "propeller design", "submarine"],
     ml: ["ml", "machine learning", "cv", "nlp", "llm", "yolo", "imitation learning"],
     power: ["power", "power electronics", "electrical", "circuits", "esc"],
@@ -885,21 +556,28 @@
   const buttons = Array.from(document.querySelectorAll(".filter-button"));
   const moreToggle = document.querySelector(".filter-more");
   const morePanel = document.querySelector(".filters-more");
-  const cards = Array.from(document.querySelectorAll(".project-card"));
+  const items = Array.from(document.querySelectorAll(".filterable-item"));
+  const sections = Array.from(document.querySelectorAll(".project-section"));
 
   const applyFilter = (key) => {
     buttons.forEach((button) => {
       button.classList.toggle("is-active", button.dataset.filter === key);
     });
 
-    cards.forEach((card) => {
+    items.forEach((item) => {
       if (key === "all") {
-        card.style.display = "";
+        item.style.display = "";
         return;
       }
-      const tags = (card.dataset.tags || "").split(",").map((tag) => tag.trim());
+      const tags = (item.dataset.tags || "").split(",").map((tag) => tag.trim());
       const matches = (filterMap[key] || []).some((needle) => tags.includes(needle));
-      card.style.display = matches ? "" : "none";
+      item.style.display = matches ? "" : "none";
+    });
+
+    sections.forEach((section) => {
+      const visible = Array.from(section.querySelectorAll(".filterable-item"))
+        .some((el) => el.style.display !== "none");
+      section.style.display = visible ? "" : "none";
     });
   };
 

@@ -1,0 +1,32 @@
+[grid]
+rows = 3
+cols = 3
+col_px = 620
+row_px = 105
+
+[directions]
+free = "free"
+ana = "right"
+sig = "right"
+default = "free"
+
+[pins]
+imu = [0, 0]
+gnss = [2, 0]
+ekf = [1, 1]
+rudder = [0, 2]
+verify = [2, 2]
+
+[boxes]
+sensors_box = ["imu", "gnss"]
+pcb_box = ["ekf"]
+
+[options]
+box_padding = 20
+box_label_px = 34
+
+[routes]
+"imu -> ekf" = {exit = "right", enter = "left", offset = -18}
+"gnss -> ekf" = {exit = "right", enter = "left", offset = 18}
+"ekf -> rudder" = {exit = "right", enter = "left", split = 70}
+"ekf <-> verify" = {exit = "right", enter = "left", split = 70}

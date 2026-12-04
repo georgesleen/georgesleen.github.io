@@ -1,0 +1,52 @@
+# How the on-chip laser frequency discriminator works.
+# Build with:
+#   d2-gridlayout layout discriminator-architecture.d2 --rules discriminator-architecture.rules.toml
+#   d2 discriminator-architecture.d2 discriminator-architecture.svg
+#   d2-gridlayout route discriminator-architecture.svg --rules discriminator-architecture.rules.toml
+
+vars: {
+  d2-config: {layout-engine: tala}
+}
+
+classes: {
+  neutral: {label.near: center-center; width: 150; height: 76; style: {fill: "#ffffff"; stroke: "#555555"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  sense:   {label.near: center-center; width: 230; height: 76; style: {fill: "#d7efd4"; stroke: "#2e7d32"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  control: {label.near: center-center; width: 210; height: 76; style: {fill: "#d6e4fa"; stroke: "#2c5aa0"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  verify:  {label.near: center-center; width: 220; height: 76; style: {fill: "#fdf6dc"; stroke: "#b8860b"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+
+  free: {}
+  opt:  {style: {stroke: "#2e7d32"; stroke-width: 2; font-size: 15; font-color: "#1b5e20"}}
+  sig:  {style: {stroke: "#2c5aa0"; stroke-width: 2; font-size: 15; font-color: "#1f3f73"}}
+  dash: {style: {stroke: "#b8860b"; stroke-width: 2; stroke-dash: 4; font-size: 15; font-color: "#7a5a05"}}
+}
+
+laser: "Laser" {class: neutral}
+delay: "Split & Delay\n(2.2 ns MZI)" {class: sense}
+beat: "Beat Against Itself\n(Balanced PDs)" {class: sense}
+tia: "Measure Beat\n(TIA + Scope)" {class: control}
+fft: "Frequency Noise\n(FFT)" {class: verify}
+servo: "Track Quadrature\n(Servo + Heater)" {class: verify}
+
+laser -> delay: "~194 THz optical" {class: opt}
+delay -> beat: "now vs. delayed" {class: opt}
+beat -> tia: "Hz to 30 MHz" {class: sig}
+tia -> fft: "voltage" {class: sig}
+tia -> servo: "slow drift (~Hz)" {class: [free; dash]}
+servo -> delay: "phase bias (~Hz)" {class: [free; dash]}
+
+# --- d2-gridlayout positions (generated, edits here are overwritten) ---
+# grid 2x5, pitch 360x145 px
+vars: {d2-config: {layout-engine: tala}}
+laser.top: 34
+laser.left: 105
+delay.top: 34
+delay.left: 425
+beat.top: 34
+beat.left: 785
+tia.top: 34
+tia.left: 1155
+fft.top: 34
+fft.left: 1510
+servo.top: 180
+servo.left: 790
+# --- end d2-gridlayout ---

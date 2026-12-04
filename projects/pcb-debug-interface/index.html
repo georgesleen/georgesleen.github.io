@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>PCB Debug Interface - George Sleen</title>
+  
+  <meta name="description" content="A removable debug interface and reusable HIL test PCB for scripted and AI-assisted hardware debugging." />
+  <link rel="canonical" href="https://georgesleen.github.io/projects/pcb-debug-interface/" />
+  <meta property="og:title" content="PCB Debug Interface" />
+  <meta property="og:description" content="A removable debug interface and reusable HIL test PCB for scripted and AI-assisted hardware debugging." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://georgesleen.github.io/projects/pcb-debug-interface/" />
+  
+  <meta property="og:image" content="https://georgesleen.github.io/projects/pcb-debug-interface/media/debug-interface-architecture.svg" />
+  
+  <link rel="icon" href="/images/favicon.ico" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a> |
+<a href="/projects/">Projects</a> |
+<a href="/resume.pdf">Resume</a> |
+<a href="/experience/">Experience</a> |
+<a href="https://github.com/georgesleen/">GitHub</a> |
+<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a> |
+<a href="/blog/">Blog</a>
+
+  </nav>
+  <main>
+    <h1>PCB Debug Interface</h1>
+<h2>Overview</h2>
+<p>SWD and JTAG make firmware debugging easy to script, but probing analog nodes still means holding a scope probe on a pin by hand.</p>
+<p>This debug interface uses a 14-pin Samtec connector alongside the board's separate 10-pin SWD header. A script or AI agent can use it to measure internal analog nodes and inject test signals, so HIL tests run without manual probing. The debug circuitry sits in a removable section of the DUT behind series resistors. Those resistors are DNP on production boards, so nothing needs rerouting.</p>
+<h2>Architecture</h2>
+<p><img src="media/debug-interface-architecture.svg" alt="Debug interface system architecture"></p>
+<p>The debug region on the DUT has 8:1 analog muxes, buffers on the measure-only lines, an I²C I/O expander, and an optional board-ID EEPROM. All of it is powered from the Debug PCB so it doesn't load the DUT.</p>
+<p>The Debug PCB connects to a laptop over one USB-C cable and sits between the DUT and an Analog Discovery 3. An RP2354B on it does CMSIS-DAP (SWD), target UART, mux selection, and self-calibration. The four analog test lines go out to the AD3, BNCs, and the RP2354B's ADC.</p>
+<p><em>14-pin Samtec test connector pinout</em></p>
+<p><img src="media/test-connector-pinout.svg" alt="14-pin test connector pinout"></p>
+<h2>Analog Lines &amp; Bandwidth</h2>
+<p>There are four analog test lines (<code>AT1</code> to <code>AT4</code>). Each line uses two 8:1 muxes to pick from 15 board nodes, with channel 15 tied to ground for safe power-up and offset calibration. <code>AT1</code> and <code>AT2</code> are buffered on the DUT and only measure. <code>AT3</code> and <code>AT4</code> are unbuffered so they can also inject signals from a waveform generator.</p>
+<p><img src="media/at-line-mux.svg" alt="Analog test line mux topology"></p>
+<p>Before doing any layout I modelled the signal path in Python (series resistor, mux capacitance and stubs, connector, ribbon cable, buffers, scope input) to predict the usable bandwidth and the ribbon length where ringing starts.</p>
+<p><img src="media/at-line-bandwidth.svg" alt="Analog test line modeled frequency response"></p>
+<ul>
+<li>Buffering <code>AT1</code> and <code>AT2</code> raises typical bandwidth from 23 MHz to 39 MHz and removes the dependence on ribbon length. <code>AT3</code> and <code>AT4</code> are unterminated, so their ribbon has to stay under about 0.3 m.</li>
+<li>Below 100 Ω of series resistance the unterminated lines peak near the ribbon resonance. 100 Ω damps that and also limits injection current into 5 V nodes.</li>
+<li>The BNC and AD3 header outputs each get their own back-termination resistor, so a loose flywire on the header can't load the scope.</li>
+</ul>
+<h2>Debug PCB</h2>
+<p>I picked muxes that can't back-power an unpowered Debug PCB through their ESD diodes. The I/O expander holds every mux on the ground channel until <code>VREF</code> shows the DUT is powered. Each capture reads the ground channel to cancel offset, and a 2.5 V reference on the Debug PCB calibrates end-to-end gain on connection.</p>
+<p><em>Debug PCB architecture</em></p>
+<p><img src="media/debug-pcb-architecture.svg" alt="Debug PCB architecture"></p>
+<p><em>Power diagram</em></p>
+<p><img src="media/debug-pcb-power.svg" alt="Power diagram"></p>
+<h2>Current State</h2>
+<p>The spec, pinout, power tree, and bandwidth model are done. Next I'm laying out the first Debug PCB and measuring its frequency response and off-state leakage against the Python model.</p>
+
+  </main>
+</body>
+</html>

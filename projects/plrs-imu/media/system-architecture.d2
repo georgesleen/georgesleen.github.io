@@ -1,0 +1,60 @@
+# Polaris' IMU system architecture.
+# Build with:
+#   d2-gridlayout layout system-architecture.d2 --rules system-architecture.rules.toml
+#   d2 system-architecture.d2 system-architecture.svg
+#   d2-gridlayout route system-architecture.svg --rules system-architecture.rules.toml
+
+vars: {
+  d2-config: {layout-engine: tala}
+}
+
+classes: {
+  board:   {label.near: top-left; style: {fill: "#f6f6f6"; stroke: "#888888"; stroke-width: 2; border-radius: 10; font-size: 16; bold: true; font-color: "#333"}}
+  sense:   {label.near: center-center; width: 230; height: 76; style: {fill: "#d7efd4"; stroke: "#2e7d32"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  control: {label.near: center-center; width: 320; height: 76; style: {fill: "#d6e4fa"; stroke: "#2c5aa0"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  neutral: {label.near: center-center; width: 220; height: 76; style: {fill: "#ffffff"; stroke: "#555555"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  verify:  {label.near: center-center; width: 220; height: 76; style: {fill: "#fdf6dc"; stroke: "#b8860b"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+
+  free: {}
+  sig:  {style: {stroke: "#2c5aa0"; stroke-width: 2; font-size: 15; font-color: "#1f3f73"}}
+  ana:  {style: {stroke: "#2e7d32"; stroke-width: 2; font-size: 15; font-color: "#1b5e20"}}
+  dash: {style: {stroke: "#b8860b"; stroke-width: 2; stroke-dash: 4; font-size: 15; font-color: "#7a5a05"}}
+}
+
+sensors_box: "Sensors" {class: board}
+pcb_box: "Custom IMU PCB" {class: board}
+
+imu: "9-DOF MEMS IMU\n(BNO085)" {class: sense}
+gnss: "Dual-Antenna GNSS\n(mosaic-go H)" {class: sense}
+ekf: "Extended Kalman Filter\n(RP2040 + FreeRTOS)" {class: control}
+rudder: "Rudder Controller" {class: neutral}
+verify: "Boat Simulator & CI" {class: verify}
+
+imu -> ekf: "gyro, roll/pitch, mag" {class: ana}
+gnss -> ekf: "heading fix" {class: ana}
+ekf -> rudder: "heading + confidence" {class: sig}
+ekf <-> verify: "same filter code" {class: [free; dash]}
+
+# --- d2-gridlayout positions (generated, edits here are overwritten) ---
+# grid 3x3, pitch 620x105 px
+# offset 40 0
+vars: {d2-config: {layout-engine: tala}}
+sensors_box.top: 0
+sensors_box.left: 175
+sensors_box.width: 270
+sensors_box.height: 360
+imu.top: 54
+imu.left: 195
+rudder.top: 54
+rudder.left: 1440
+pcb_box.top: 106
+pcb_box.left: 750
+pcb_box.width: 360
+pcb_box.height: 150
+ekf.top: 160
+ekf.left: 770
+gnss.top: 264
+gnss.left: 195
+verify.top: 264
+verify.left: 1440
+# --- end d2-gridlayout ---

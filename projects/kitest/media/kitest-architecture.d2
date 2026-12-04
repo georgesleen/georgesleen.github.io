@@ -1,0 +1,50 @@
+# KiTest system architecture.
+# Build with:
+#   d2-gridlayout layout kitest-architecture.d2 --rules kitest-architecture.rules.toml
+#   d2 kitest-architecture.d2 kitest-architecture.svg
+#   d2-gridlayout route kitest-architecture.svg --rules kitest-architecture.rules.toml
+
+vars: {
+  d2-config: {layout-engine: tala}
+}
+
+classes: {
+  neutral: {label.near: center-center; width: 230; height: 76; style: {fill: "#f6f6f6"; stroke: "#666666"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  control: {label.near: center-center; width: 220; height: 112; style: {fill: "#d6e4fa"; stroke: "#2c5aa0"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  sense:   {label.near: center-center; width: 220; height: 76; style: {fill: "#d7efd4"; stroke: "#2e7d32"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+  verify:  {label.near: center-center; width: 230; height: 76; style: {fill: "#fdf6dc"; stroke: "#b8860b"; stroke-width: 2; border-radius: 8; font-size: 18; font-color: "#111"}}
+
+  free: {}
+  sig:  {style: {stroke: "#2c5aa0"; stroke-width: 2; font-size: 15; font-color: "#1f3f73"}}
+  ana:  {style: {stroke: "#2e7d32"; stroke-width: 2; font-size: 15; font-color: "#1b5e20"}}
+}
+
+kicad: "KiCad GUI\n(Schematic + Probes)" {class: neutral}
+config: "kitest.toml\n(Configuration)" {class: neutral}
+pytest: "pytest Testbenches\n(Python / PyO3)" {class: verify}
+core: "KiTest Core\n(Rust)" {class: control}
+spice: "ngspice" {class: sense}
+report: "Pass / Fail Report\n& Plots" {class: verify}
+
+kicad -> core: "netlist + probes" {class: sig}
+config -> core: "config" {class: sig}
+pytest -> core: "testbenches" {class: sig}
+core <-> spice: "stimuli & waveforms" {class: [free; ana]}
+core -> report: "results" {class: sig}
+
+# --- d2-gridlayout positions (generated, edits here are overwritten) ---
+# grid 3x3, pitch 500x135 px
+vars: {d2-config: {layout-engine: tala}}
+kicad.top: 30
+kicad.left: 135
+core.top: 146
+core.left: 640
+config.top: 164
+config.left: 135
+report.top: 164
+report.left: 1135
+pytest.top: 300
+pytest.left: 135
+spice.top: 300
+spice.left: 640
+# --- end d2-gridlayout ---

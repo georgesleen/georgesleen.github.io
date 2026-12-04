@@ -1,0 +1,27 @@
+[grid]
+rows = 2
+cols = 5
+col_px = 360
+row_px = 145
+
+[directions]
+free = "free"
+opt = "right"
+sig = "right"
+default = "free"
+
+[pins]
+laser = [0, 0]
+delay = [0, 1]
+beat = [0, 2]
+tia = [0, 3]
+fft = [0, 4]
+servo = [1, 2]
+
+[routes]
+"laser -> delay" = {exit = "right", enter = "left"}
+"delay -> beat" = {exit = "right", enter = "left"}
+"beat -> tia" = {exit = "right", enter = "left"}
+"tia -> fft" = {exit = "right", enter = "left"}
+"tia -> servo" = {exit = "bottom", enter = "right", center = true}
+"servo -> delay" = {exit = "left", enter = "bottom", center = true}

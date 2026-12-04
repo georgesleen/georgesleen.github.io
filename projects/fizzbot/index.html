@@ -6,10 +6,10 @@
   
   <title>Fizzbot - George Sleen</title>
   
-  <meta name="description" content="Fine-tuning a chat model on my cohort&#39;s Discord server and wiring it up as a bot." />
+  <meta name="description" content="Fine-tuned Qwen2.5-1.5B (LoRA SFT + DPO) trained on our UBC Engineering Physics Discord server, running via Ollama on a Raspberry Pi 4." />
   <link rel="canonical" href="https://georgesleen.github.io/projects/fizzbot/" />
   <meta property="og:title" content="Fizzbot" />
-  <meta property="og:description" content="Fine-tuning a chat model on my cohort&#39;s Discord server and wiring it up as a bot." />
+  <meta property="og:description" content="Fine-tuned Qwen2.5-1.5B (LoRA SFT + DPO) trained on our UBC Engineering Physics Discord server, running via Ollama on a Raspberry Pi 4." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://georgesleen.github.io/projects/fizzbot/" />
   
@@ -23,27 +23,38 @@
   <nav>
     <a href="/">Home</a> |
 <a href="/projects/">Projects</a> |
-<a href="/blog/">Blog</a> |
-<a href="/courses/">Courses</a> |
 <a href="/resume.pdf">Resume</a> |
+<a href="/experience/">Experience</a> |
 <a href="https://github.com/georgesleen/">GitHub</a> |
-<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a>
+<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a> |
+<a href="/blog/">Blog</a>
 
   </nav>
   <main>
     <h1>Fizzbot</h1>
 <p><img src="media/thumbnail.png" alt="Fizzbot"></p>
-<p>I wanted to see if a language model could sound like one specific Discord server instead of a generic chatbot. That meant the whole pipeline — exporting the chat history, keeping who said what, fine-tuning a model, decoding its output, and putting it back into Discord.</p>
-<h2>Data</h2>
-<p>Input is a set of Discrub channel exports. My generator normalizes each message to <code>{username, content, timestamp}</code>, sorts by timestamp within a channel, drops empty, URL-only, and mention-only messages, and writes context/target JSONL. Usernames become tokens like <code>&lt;S0&gt;</code>/<code>&lt;S1&gt;</code>, every message ends with <code>&lt;EOT&gt;</code>, and a separate <code>speaker_map.json</code> turns those tokens back into <code>username: message</code> at inference time. Context never crosses channels.</p>
-<h2>Training and inference</h2>
-<p>The main config fine-tunes Mistral-7B v0.1 with 4-bit QLoRA and LoRA adapters. A tiny CPU config exists for smoke-testing the pipeline without a GPU. The inference CLI can load either the latest run or a specific checkpoint, generate a few turns, and decode the speaker tokens back into readable chat.</p>
-<p><img src="media/example-text.png" alt="Example generated text"></p>
-<h2>The bot</h2>
-<p>The Discord side is written in Rust with Serenity. It launches the model process as a child, maps Discord users to speaker tokens through <code>speaker_map.json</code>, and exchanges prompts and responses over stdin/stdout. It replies when mentioned, strips the mention, and sanitizes its output so generated text can't ping people.</p>
+<h2>Overview</h2>
+<p>Fizzbot is a Discord bot trained on our UBC Engineering Physics server so it writes in one composite voice learned from the server's chat history. The current version (<code>v3.1</code>) is a fine-tuned Qwen2.5-1.5B model quantized to Q4_K_M GGUF, running locally through Ollama on a Raspberry Pi 4.</p>
+<p><img src="media/pipeline.svg" alt="Fizzbot v3 training and deployment pipeline"></p>
+<h2>Data &amp; Prompt Format</h2>
+<p>Channel exports from Discrub are scrubbed and split into conversation transcripts ending on the bot's turn, so the model predicts one reply:</p>
+<pre><code class="language-text">alex: did anyone finish the lab
+sam: no the second part is broken
+george: @fizzbot what do you think
+fizzbot:
+</code></pre>
+<p>Holdout conversations stay separate from training. Pinned messages, real answers to questions, and well-received past bot replies are repeated in the training set, while multi-speaker chat logs and echoed history lines are filtered out of targets.</p>
+<h2>Training &amp; Preference Tuning (SFT + DPO)</h2>
+<p>Version 3.0 trained a LoRA adapter on Qwen2.5-1.5B over roughly 59,000 messages from the server, then merged and quantized it to Q4_K_M for Ollama. Training runs in a Nix dev shell with checkpoint resuming and automatic pause/resume on battery power.</p>
+<p>For v3.1, I added Direct Preference Optimization (DPO) on 524 ranked reply pairs. To collect preference data directly from the server, the bot runs daily ranking rounds in a dedicated channel: it posts 10 prompts with four high-temperature candidate replies each, people react with a letter for the funniest reply (or ❌ if all four are bad), and after 24 hours the bot records the votes for DPO training.</p>
+<h2>Bot &amp; Pi 4 Deployment</h2>
+<p>The Discord bot is written in Rust. When someone mentions it or replies to one of its messages, it walks the reply chain and recent channel history, queries Ollama locally, links mentions and server emoji, and posts the reply. The whole service is packaged as a NixOS module (<code>services.fizzbot</code>) and deployed onto a Raspberry Pi 4.</p>
 <p><img src="media/discord-profile.png" alt="Fizzbot Discord profile"></p>
-<p>The repo has Make and Docker targets for each step, from generating training data to launching the bot. The interesting part was less running one training job and more keeping the speaker representation consistent from the raw Discord export through generation and back into the chat.</p>
-<p><a href="https://github.com/georgesleen/fizzbot-2">github.com/georgesleen/fizzbot-2</a></p>
+<h2>Repositories</h2>
+<ul>
+<li>Fizzbot v3 (Qwen2.5-1.5B, DPO, NixOS Pi 4): <a href="https://github.com/georgesleen/fizzbot-3">github.com/georgesleen/fizzbot-3</a></li>
+<li>Earlier Fizzbot v2 (Mistral-7B QLoRA): <a href="https://github.com/georgesleen/fizzbot-2">github.com/georgesleen/fizzbot-2</a></li>
+</ul>
 
   </main>
 </body>

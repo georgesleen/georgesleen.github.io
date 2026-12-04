@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>KiTest - George Sleen</title>
+  
+  <meta name="description" content="Simulation-based test framework for KiCad in Rust and Python. Simulate your real schematic while prototyping." />
+  <link rel="canonical" href="https://georgesleen.github.io/projects/kitest/" />
+  <meta property="og:title" content="KiTest" />
+  <meta property="og:description" content="Simulation-based test framework for KiCad in Rust and Python. Simulate your real schematic while prototyping." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://georgesleen.github.io/projects/kitest/" />
+  
+  <meta property="og:image" content="https://georgesleen.github.io/projects/kitest/media/kitest-architecture.svg" />
+  
+  <link rel="icon" href="/images/favicon.ico" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a> |
+<a href="/projects/">Projects</a> |
+<a href="/resume.pdf">Resume</a> |
+<a href="/experience/">Experience</a> |
+<a href="https://github.com/georgesleen/">GitHub</a> |
+<a href="https://www.linkedin.com/in/george-sleen/">LinkedIn</a> |
+<a href="/blog/">Blog</a>
+
+  </nav>
+  <main>
+    <h1>KiTest</h1>
+<h2>Overview</h2>
+<p>Simulating a KiCad schematic usually means keeping a second schematic with SPICE sources and test loads wired in, which drifts out of date as soon as the real circuit changes. KiTest simulates the fabrication <code>.kicad_sch</code> directly. You place annotation-only probe symbols (<code>exclude_from_sim</code>) on the nets you want to check, or write a <code>pytest</code> testbench in Python, and supplies come from <code>kitest.toml</code>.</p>
+<h2>Architecture</h2>
+<p><img src="media/kitest-architecture.svg" alt="KiTest architecture"></p>
+<p>The engine is written in Rust with Python bindings via <code>PyO3</code>. It exports the SPICE netlist and probe metadata through <code>kicad-cli</code>, then runs <code>ngspice</code> as a subprocess so tests can run in parallel. The simulator sits behind a <code>Backend</code> trait so another engine can be swapped in later.</p>
+<h2>Example: 2N3904 Colpitts Oscillator</h2>
+<p>This 10 MHz Colpitts oscillator has one probe (<code>PRB1</code>) on the <code>OUT</code> net and no SPICE sources in the schematic.</p>
+<p><img src="media/colpitts-schematic.png" alt="2N3904 Colpitts oscillator schematic with KiTest probe symbol"></p>
+<p>Steady-state time-domain waveform and FFT frequency spectrum with the <code>10.4 MHz ±5%</code> pass band overlaid:</p>
+<p><img src="media/colpitts-scope.png" alt="2N3904 Colpitts oscillator time-domain and FFT frequency spectrum"></p>
+<p><code>kitest --show PRB1</code> runs the check with <code>VCC = 9 V</code> from <code>kitest.toml</code> and prints a terminal waveform for logs:</p>
+<pre><code class="language-text">$ kitest --show PRB1
+PASS COLPITTS_OUT (PRB1, /OUT) at VCC=9 V: 10.1162 MHz is 283.8175 kHz from 10.4 MHz, within ±5% (520 kHz), at a steady 3.0443 V amplitude
+1 passed, 0 failed
+
+COLPITTS_OUT (PRB1, /OUT) at VCC=9 V
+last 5 expected cycles:
+     9.088 V ┤    ████         ████          ████         ████         ████
+             │    █  ██        █   █        █   █        ██  █        ██  ██
+             │   █    █       ██   ██      ██   ██      ██    █       █    █
+             │   █     █      █     █      █     █      █     █      ██    ██
+             │  █      █     ██     ██    ██     ██     █      █     █      █
+             │  █      ██    █       █    █       █    █       █    ██      █
+             │ █        ██  ██       ██  ██       ██  ██       ██   █        █
+             │██         █ ██         █ ██         █  █         ██ █         █
+     3.208 V ┤█          ███           ██           ███          ███
+             └────────────────────────────────────────────────────────────────
+              18.75 µs                                              19.2308 µs
+</code></pre>
+<p>On a failing check, KiTest runs a DC operating point at the same supply corner and prints the probe net voltage and transistor bias states:</p>
+<pre><code class="language-text">$ kitest
+FAIL COLPITTS_OUT (PRB1, /OUT) at VCC=9 V: 10.1239 MHz is 1.8761 MHz from 12 MHz, outside ±2% (240 kHz), at a steady 3.024 V amplitude
+    /OUT sits at 3.707 V DC
+    Q1 (npn) is active: Vbe 0.658 V, Vce 5.293 V
+0 passed, 1 failed
+</code></pre>
+<p>For frequency-domain checks or injecting custom signals, testbenches can also be written in <code>pytest</code>. Here is an AC sweep checking the <code>-3 dB</code> cutoff and <code>-45°</code> phase shift of an RC lowpass filter:</p>
+<pre><code class="language-python">def test_run_ac_lowpass_cutoff():
+    ng = kitest.Ngspice()
+    sp = ng.run_ac(
+        RC_LOWPASS,
+        [kitest.AcSupply(&quot;vin&quot;)],
+        kitest.Ac(kitest.Sweep.Dec, points=100, fstart=1.0, fstop=1e6),
+    )
+    resp = sp.node(&quot;vout&quot;)
+    fc = 1.0 / (2.0 * math.pi * 1e3 * 1e-6)
+    assert abs(resp.gain_db_at(fc) + 3.01) &lt; 0.2
+    assert abs(resp.phase_deg_at(fc) + 45.0) &lt; 2.0
+</code></pre>
+<p><img src="media/rc-bode-example.png" alt="RC lowpass schematic and AC Bode plot from kitest"></p>
+<p>A delayed 1 kHz sine injected onto <code>vin</code> in a divider testbench, plotted with <code>kitest.scope</code> and checked with <code>dominant_tone()</code>:</p>
+<p><img src="media/divider-sine-example.png" alt="Divider KiCad schematic and delayed 1 kHz sine injection plot"></p>
+<h2>How It Compares</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Uses fab schematic</th>
+<th>No SPICE sources in schematic</th>
+<th>Automated pass/fail checks</th>
+<th>Scriptable / CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>KiCad ERC / DRC</strong></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Wiring &amp; layout only</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>KiCad built-in SPICE</strong></td>
+<td>Needs sim edits</td>
+<td>No</td>
+<td>No (manual inspection)</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>LTspice / QSPICE</strong></td>
+<td>No (separate file)</td>
+<td>No</td>
+<td>Limited (<code>.meas</code>)</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td><strong>PySpice</strong></td>
+<td>No (Python netlist)</td>
+<td>N/A</td>
+<td>Yes (Python)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>KiTest</strong></td>
+<td>Yes</td>
+<td>Yes (<code>exclude_from_sim</code> probes)</td>
+<td>Yes (probes + <code>pytest</code>)</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2>Links</h2>
+<ul>
+<li>Repository: <a href="https://github.com/georgesleen/kitest">github.com/georgesleen/kitest</a></li>
+<li>Docs: <a href="https://georgesleen.com/kitest/">georgesleen.com/kitest</a></li>
+</ul>
+
+  </main>
+</body>
+</html>
