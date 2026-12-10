@@ -21,7 +21,7 @@ It can be challenging to source one with legitimate parts, which turns out to be
 
 #
 
-![Blue Pill dev board](images/blue-pill.png)
+![Blue Pill dev board](images/blue-pill.jpg)
 
 Mine turns out to have a "RESRT" button. Much better than the more common "RESET."
 
@@ -51,7 +51,7 @@ but it lacks some of the awesome features of using an ST-Link, so I haven't gott
 
 #
 
-![ST-Link V2](images/st-link.png)
+![ST-Link V2](images/st-link.jpg)
 
 ### Connecting to the Board
 
